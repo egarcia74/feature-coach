@@ -1,0 +1,5 @@
+{
+  "name": "feature-coach",
+  "version": "0.1.0",
+  "description": "Keeps a private ledger of the Claude Code feature recommendations from /insights, so nothing is suggested twice, and re-checks them against the current docs. Claude Code only; needs PowerShell 7.4 or later."
+}

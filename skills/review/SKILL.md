@@ -1,0 +1,106 @@
+---
+name: review
+description: Show the open rows in the Feature Coach ledger of Claude Code feature recommendations and record the user's decision on each. Use only when the user asks to see, review or triage their Feature Coach ledger or their Claude Code feature recommendations, or invokes /feature-coach:review. Claude Code only.
+compatibility: Claude Code with a local shell, PowerShell 7.4 or later (pwsh) and web access. Does not work in the Claude chat apps.
+allowed-tools: Bash(pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 *)
+---
+
+# Review the ledger
+
+Show what is open, or record the user's decisions.
+
+The ledger script is run as:
+
+```bash
+pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [options]
+```
+
+What the user typed after the command: `$ARGUMENTS`
+
+- If that holds decisions (for example `dismiss lint-on-save-hook; snooze test-allowlist 60 days`),
+  or the user's message already says what to do with particular rows, follow **Record**.
+- Otherwise follow **Show**.
+
+## First, in both cases
+
+1. **Get the rules.** Run the script with `rules` and read what it prints. If you have
+   no shell, or `pwsh` is not found, tell the user in one line that Feature Coach
+   needs Claude Code with PowerShell 7.4 or later installed, and stop.
+
+2. **Load the ledger.** Run `list`.
+
+## Show
+
+3. **Show the open rows.** One numbered table, in the order `list` returns them:
+   fingerprint, title, what to do, days seen, and the docs link. Mark a row with no
+   docs link as unverified. If a row has a `flag`, show it under the row.
+
+4. **Show second looks.** If a dismissed or snoozed row has a `flag`, list it after
+   the table under "Worth a second look", with its fingerprint and flag. Show no
+   other dismissed or snoozed rows unless the user asks for them.
+
+5. **If there was nothing to show, say so and stop.** Give the counts for the other
+   statuses. If the ledger has no rows at all, tell the user to run `/insights` and
+   then `/feature-coach:collect`.
+
+6. **Explain how to decide, then stop.** Tell the user they can answer for several
+   rows at once, and give the choices:
+   - **set up**: build it in this session. On a second-look row this also brings
+     the row back.
+   - **done**: it is already in place.
+   - **dismiss**: do not raise it again.
+   - **snooze**: raise it again later (30 days unless they say otherwise).
+   - **reopen**: bring a second-look row back. It keeps its flag.
+   - **keep dismissed** or **keep snoozed**: decline a second look. That row will not
+     be flagged again while it stays set aside, and a snoozed row keeps its date.
+
+   Say that sending the answer as `/feature-coach:review <decisions>` lets Claude Code
+   record it without asking permission for each change to the ledger, and that
+   answering in plain words also works but may prompt. A second look stays listed
+   until they answer it.
+
+## Record
+
+Use this when the command came with decisions, and also when the user answers in
+plain words after **Show**. In that second case the rules and the table are already
+in the conversation: do not run `rules` or `list` again.
+
+3. **Match each decision to a row** by fingerprint or title. A position ("the
+   second one") means the numbered table as you showed it. If a decision does not
+   clearly match one row, ask instead of guessing.
+
+4. **Check for an unseen flag.** If the user is dismissing or snoozing a row that has
+   a `flag` they have not been shown in this conversation, show them the flag and ask
+   whether they still want to, before recording it.
+
+5. **Record the decisions** with `set-status`, one after another:
+   - done: `adopted`.
+   - dismiss, or keep dismissed: `dismissed`. If the user gave a reason, put it in
+     `-Note` in a few of your own words.
+   - snooze: `snoozed` with `-Days`.
+   - keep snoozed: `snoozed` with `-Until` set to the row's own `snoozeUntil`, so
+     its date does not move. If the script refuses that date because it is not
+     after today, the snooze has already run out and the row is open again: say so,
+     and ask whether to snooze it afresh.
+   - reopen: `open`.
+   - set up: record nothing yet. The one exception is a row that is dismissed or
+     snoozed, flagged or not: choosing to set it up is the user asking for it back,
+     so record `open` first.
+
+6. **Confirm** in one line per row what was recorded.
+
+7. **Set up the rows the user chose.** For each, re-read the docs page on the row
+   first, since the feature may have changed. Agree what you will create before you
+   create it. When the work exists and the user has confirmed it, run `set-status`
+   with `adopted`. If the work is not finished, leave the row `open`.
+
+## Rules
+
+- Never reopen a row the user has decided about (adopted, dismissed or snoozed)
+  yourself. Only the user's request reopens one.
+- `adopted` records a fact. Never set it before the work exists or the user has said
+  it is already in place.
+- A row the user does not mention stays as it is.
+- If the user asks to correct a row, use `edit`. If they ask to delete one, use
+  `remove`. It refuses a row the user has decided about: tell the user why, and
+  reopen and delete the row only if they then ask for that.
