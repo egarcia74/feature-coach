@@ -36,12 +36,19 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    `suggestions.usage_patterns` and `friction_analysis.categories`. That format is
    not documented and can change: if those names are missing, use whatever lists of
    suggestions the report does contain and tell the user the format looked different.
-   Merge suggestions that describe the same pattern, by the test in the rules. A
-   merged candidate keeps the recommendation of the suggestion the report shows
-   happening most often, or of the first if you cannot tell. Leave out advice about
-   how to word prompts, which has no feature behind it. Leave out, and count, any
-   suggestion that names neither a kind of work nor a thing going wrong: the rules
-   say it has no pattern.
+   Where one suggestion carries two patterns, split it and treat each part as a
+   suggestion of its own. A suggestion that lists several commands, tools, checks
+   or kinds of file is one pattern, not several. Split it only where an existing
+   row is about some of the things listed and not the others: then the things the
+   row covers are one part and the rest are another. Merge suggestions that
+   describe the same pattern, by the
+   test in the rules. A merged candidate keeps the recommendation of the suggestion
+   the report shows happening most often, or of the first if you cannot tell. Leave
+   out a suggestion that proposes only words for the user to type into a prompt: it
+   has no feature behind it. If such a suggestion also names a kind of work or a
+   thing going wrong, keep that as its pattern and recommend a feature for it.
+   Leave out, and count, any suggestion that names neither a kind of work nor a
+   thing going wrong: the rules say it has no pattern.
 
 5. **Match to existing rows.** Compare what each candidate observed with each row's
    `pattern`, using the test in the rules: they list the kinds of difference that
@@ -72,6 +79,7 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    than the one the report proposed. Open the page the recommendation rests on.
    Rows that rest on the same page share one read. Open at most eight pages in a
    run, counting every page that is opened, including one a subagent opens for you.
+   Tell a subagent to open one page only, as the rules say.
    - If a better feature fits, recommend that one.
    - If the docs do not support the suggestion at all, leave it out and say so in
      your report.

@@ -1,8 +1,8 @@
 # Feature Coach design
 
 Status: version 0.1, under review. Built and unit-tested. Each skill has been run in
-a live session, in the owner's first trial on 2026-11-25 and 26: `collect` twice,
-`review` and `docs-check` once. See [review-log.md](review-log.md) for the
+a live session, in the owner's two trials on 2026-11-25 to 27: `collect` three
+times, `docs-check` twice and `review` once. See [review-log.md](review-log.md) for the
 review rounds and trial results, and [research-findings.md](research-findings.md)
 for the evidence.
 
@@ -16,10 +16,10 @@ The owner's full wish list, and where each item stands:
 
 | Goal | Status in 0.1 |
 |---|---|
-| Recommend features based on real usage | Built, run twice: `/feature-coach:collect`, on top of `/insights` |
+| Recommend features based on real usage | Built, run three times: `/feature-coach:collect`, on top of `/insights` |
 | A slash command to review recommendations | Built, run once: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
-| Re-check recommendations as the docs change | Built, run once: `/feature-coach:docs-check`. Run by hand; not scheduled |
+| Re-check recommendations as the docs change | Built, run twice: `/feature-coach:docs-check`. Run by hand; not scheduled |
 | A weekly job | **Not built.** See "Not in 0.1" |
 | Suggestions during a session | **Not built.** Deferred by the owner on 2026-11-21. See "Not in 0.1" |
 | Ledger usable on web and mobile, as an Artifact | **Not built.** See "Not in 0.1" |
@@ -44,12 +44,16 @@ The owner's full wish list, and where each item stands:
    each: set up, done, dismiss or snooze.
 4. `/feature-coach:docs-check` re-reads the docs behind the rows, revises
    recommendations that a newer feature handles better, and flags dismissed rows that
-   deserve another look. It never changes a status.
+   deserve another look. It never changes a status. It also corrects an open or
+   snoozed recommendation that does not allow for something the docs say. That
+   correction carries no flag, so it does not use up a set-aside row's one second
+   look. Adopted rows are not re-checked, so a caveat on a feature already in use
+   is not reported.
 
 Feature Coach does not read session transcripts. `/insights` does that, and its
 format is the product's to change.
 
-Six limits of this loop are worth knowing:
+Seven limits of this loop are worth knowing:
 
 - **Nothing prompts the user to run it.** Until there is a scheduled job or an
   in-session nudge, the loop runs only when the user remembers.
@@ -67,7 +71,9 @@ Six limits of this loop are worth knowing:
   - The same thing going wrong about a different command, tool or check, or a
     different kind of file, is a different pattern. So a user who dismissed a
     suggestion about one command is shown the like suggestion about another, as a
-    new row beside the nearest one.
+    new row beside the nearest one. A suggestion that names something wider than
+    a row is a different pattern too, so a wide restatement of a dismissed row
+    comes back as a new row.
   - A suggestion too vague to name a kind of work or a thing going wrong is not
     recorded. The report counts these and does not show them.
   - A different remedy for a friction that already has a row is not recorded. For an
@@ -77,7 +83,7 @@ Six limits of this loop are worth knowing:
     snoozed one reaches the user only as a flag from `docs-check`.
   - A suggestion the model cannot tell from a decided row is matched to it and
     suppressed. The report counts these close calls, one for each candidate: a
-    candidate is one suggestion, or several that `collect` merged as one pattern. It
+    candidate is one suggestion, a part of one, or several merged as one pattern. It
     does not name them: naming them would raise the same decided row on every run.
     A wrong match of this kind therefore shows only as a number, and whether that
     number tells the user anything has not been tried. A suggestion the model
@@ -87,15 +93,21 @@ Six limits of this loop are worth knowing:
     existing row and its status beside each new one. The same judgement writes that
     column: it helps the user check, and is not a second opinion.
 
-  One live run has exercised matching, a day after the first report and on the
-  wording before the round 9 fixes: the easy case. The wording as it now stands has
-  had no live run. It is still the first eval to write.
+  Two live runs have exercised matching. The first was a day after the first
+  report, on the wording before the round 9 fixes: the easy case. The second was on
+  the wording after the round 14 fixes. It ended on ten rows: eight that already
+  existed and two new ones, one of them beside an open row it may repeat. Changes
+  made since that run have had no live run. An eval of matching is still the first
+  to write.
 - **The docs check can miss a release.** The changelog is too long to read whole, and
   a run reads back only as far as one read reaches. A row is dated on the day its own
   page is read, or the day a page the changelog points to revises or flags it, so a
   later run does not go back for releases an earlier one missed.
   The run reports the gap when it happens. A change in that gap is caught only if it
   shows on a page a row links to.
+- **A long docs page is read in part.** A page comes back cut at a length limit
+  with a summary of the rest. A row can therefore be found "still right" on a
+  summary, and a change further down the page can be missed or misreported.
 - **A row with no link is hard to flag.** A flag sent alone can be recorded only
   once the row's own page has been read, since a flag needs a link and the link
   must be a page the advice rests on. A flag sent with a revised recommendation
@@ -220,8 +232,10 @@ on disk, reviewed or not. The steps are numbered as in
    agreed, provided the first report did not carry the same suggestion, which was
    not checked.
 
-Still to run: a `docs-check` on a later day, which would show in a live run that
-`set-docs` moves a row's date.
+A second trial on 2026-11-27 ran `collect` and `docs-check` again. `docs-check` ran
+two days after the rows were last checked and moved each row's date. No live run
+has yet had a row with no link, a changelog page that bears on a row, a revised
+recommendation, a flag or a refused flag.
 
 ## Before publishing
 
@@ -235,8 +249,8 @@ Still to run: a `docs-check` on a later day, which would show in a live run that
   as `/feature-coach:review <decisions>` or allows the script in their own settings.
 - Only macOS has been tested. Windows and Linux, and PowerShell 7.4 itself, have not.
 - The directory validator wants a README and a licence. Neither exists.
-- The skills have had only the owner's live runs, `collect` twice and the other two
-  once, and there are no evals.
+- The skills have had only the owner's live runs, `collect` three times, `docs-check`
+  twice and `review` once, and there are no evals.
 - An editor extension has written `.github/instructions/codacy.instructions.md` into
   this folder. It holds instructions for AI coding agents and is no part of the
   plugin. Git ignores it, but a zip of the folder would carry it: package from a

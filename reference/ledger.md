@@ -66,6 +66,11 @@ What comes back:
 `seenCount` is the number of days on which the pattern was seen. Adding the same row
 twice in one day counts once.
 
+`add` needs a title, pattern, recommendation and feature every time, and the script
+checks all four before it looks for the row. For a row that already exists they are
+then discarded: the row keeps its own. Pass the suggestion's own, written as you
+would write them for a new row.
+
 ## Statuses
 
 - `open`: recorded, and the user has not decided.
@@ -140,7 +145,9 @@ tool the row names, it is the same pattern. Where it is about more than the row 
 such as every shell command where the row names one tool, it is a different
 pattern. That holds only where the suggestion names the wider thing. A suggestion
 that does not say what it covers is not about more: it says too little, which is
-"you cannot tell" below.
+"you cannot tell" below. Nor is one that lists several named things, some of which
+the row covers: the skill splits that into parts, and each part is compared on its
+own.
 
 A suggestion that names neither a kind of work nor a thing going wrong has no
 pattern. It is not compared with any row and is not recorded.
@@ -239,6 +246,9 @@ When you search or fetch, use the feature's name only. Never put row text, proje
 names or anything else from the user's sessions into a search query or a URL. The
 same holds for a lookup you hand to a subagent: give it the feature's name and your
 question about the docs, and nothing from the report, the ledger or the session.
+Tell it to open one page and to follow no links from it: the page you name, or,
+where you have no address, the docs page for that feature. A page it opens counts
+toward the skill's limit on pages, where the skill sets one.
 
 Two things from the ledger may go into a lookup. One is a row's `docsUrl`, which is
 the address of a docs page and holds nothing from a session. The other is the month

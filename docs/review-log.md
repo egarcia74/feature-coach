@@ -1090,3 +1090,184 @@ rerun, as no pattern changed.
 Still not covered by any round: these fixes, any live run of the `collect` or
 `docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
 PowerShell 7.4 itself.
+
+## Second trial — 2026-11-27
+
+The owner ran `/insights`, `/feature-coach:collect` and `/feature-coach:docs-check`
+in one new session, on the wording committed after the round 14 fixes. `review` was
+not run. Checked afterwards by the author from two sources: the ledger, through the
+script's `list`, and that session's own account of what it did, given on request
+from its memory of the session. Its transcript was not read, so the prompts given
+to subagents were not inspected. Where a result rests on the session's account
+alone, the table says "as reported".
+
+| # | What was checked | Result |
+|---|---|---|
+| T5-1 | Rows the user has decided on are suppressed and not recreated | Held. The adopted, dismissed and snoozed rows keep their status, their 2026-11-25 decision date and, for the snoozed row, its 2027-01-24 date. Each was counted once more. |
+| T5-2 | Open rows are updated under their existing fingerprints | Held. Five open rows were each counted once more and are last seen 2026-11-27. None changed wording, status or feature. |
+| T5-3 | No row is recreated under a new name | Not settled. Two rows are new. One is about acting on guesses in general, and its nearest row is the open one about telemetry queries. The session judged it a different pattern because it names wider things, which is what the rule as fixed for R14-2 says, and called this its least sure call: an earlier run may have put the same report entry on the telemetry row. Both rows are open, so the user sees both. The other new row has no close neighbour. |
+| T5-4 | The report's counts | As reported: two created, each with its nearest row and the difference; five updated; three suppressed; one close call, said to count candidates; none too vague; none held back; none left out for lack of docs support. The ledger agrees on the first three. |
+| T5-5 | Close calls are counted for each candidate before the merge | Held, as reported. Two parts ended on the adopted row, one under case 1 and one under case 2. They were counted as one close call and one suppressed row. |
+| T5-6 | `docs-check` on a later day (T3-c) | Held. Nine rows, last checked on 2026-11-25 or created that morning, are dated 2026-11-27, each with the page for its feature. The adopted row was left at 2026-11-25. Nothing was revised or flagged. |
+| T5-7 | The changelog read is judged | As reported: date wanted 2026-11-25, date reached 2026-11-03, next entry down 2026-10-31. Judged as far enough, with a gap: the read was stitched from windows and one entry may have lost a few words. The run said so. |
+| T5-8 | At most eight pages are opened | Held at exactly eight, as reported, but see T5-e. |
+| T5-9 | Nothing prompts and nothing fails | As reported: auto mode throughout, no permission prompt, no error from the script, no refusal by the secret guard. |
+| T5-10 | Nothing client-specific in the new rows | Held, by reading: no client, product or person names, paths or ticket numbers. |
+
+Found by this run. All are open and none is fixed.
+
+| # | Finding | Closed by |
+|---|---|---|
+| T5-a | `docs-check` step 4 has no case for a row whose feature is still the right one but whose page now adds a caveat. Two came up, as reported: one on the row about a verifier subagent and one on the row about allow rules, both to do with auto mode. The session left both rows as still right and gave the caveats only in its chat report. Both rows are now dated today, so a later run will not look again. The author has not checked either caveat against the docs. | Wording, and the owner's call on what such a row should get |
+| T5-b | `collect` step 4 says when to merge suggestions but not whether one suggestion that carries two patterns may be split. The session split two of thirteen. | Wording |
+| T5-c | "Leave out advice about how to word prompts" is a judgement (R14-11, now seen live). Of two like entries, each with a prompt to copy, one was left out and one was merged into a new row. | Wording narrows it |
+| T5-d | `add` needs a title, pattern, recommendation and feature even for a sighting of an existing row, where all four are discarded. The rules do not say what to pass. The session passed paraphrases, and a different feature for the snoozed row. The row kept its own. | Wording |
+| T5-e | The page limit counts a page a subagent opens, but nothing tells the caller to stop a subagent from following links. One did, and it used the last page. | Wording |
+| T5-f | `docs-check` step 5 names a row a changelog entry bears on "if the entry is newer than the row's `docsVerified` date". An entry dated the same day is neither. It did not matter in this run. | Wording |
+| T5-g | Most pages came back cut at about 40,000 characters with a summary of the rest, and some "still right" answers rested on the summaries (see T4-4 and R9-5). | A limit of the lookup; `design.md` could state it |
+| T5-h | Two departures from the wording, by the session's own account. It ran `rules` and `list` in parallel, against "never in parallel". In `docs-check` it printed only the first lines of `rules` and relied on its read earlier in the same session. Neither did harm. | None needed; noted |
+
+Not exercised by this run: the step 3.2 wording fixed for R14-3, since the changelog
+pointed to no page that bears on a row and every row has a link; a suggestion too
+vague to record (R14-1); a revised recommendation, a flag, or a refused flag; the
+limit of seven new rows; and `review`. The one close call is a single figure, so
+whether that number tells the user anything is still not known. Not checked: the
+ledger folder's permissions, the session's transcript, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Second trial fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** Nothing in the
+script or the tests changed: the rules, `collect`, `docs-check` and `design.md` did.
+
+| # | Resolution |
+|---|---|
+| T5-a | Fixed in `docs-check` step 4, by the author's choice of what such a row gets. A new case: the row is open or snoozed, its feature is still the right one, and the page now says something that changes how to carry the recommendation out. The row gets a revised recommendation that says so, and a flag saying what changed. A dismissed row gets nothing for this. The two rows the run left as still right were not changed: the next run decides. |
+| T5-b | Fixed in `collect` step 4: a suggestion that carries two patterns is split, and each part is treated as a suggestion of its own. |
+| T5-c | Narrowed in `collect` step 4. What is left out is a suggestion that proposes only words for the user to type into a prompt. If it also names a kind of work or a thing going wrong, that is kept as its pattern and a feature is recommended for it. Still a judgement. |
+| T5-d | Fixed in the rules: `add` needs all four fields every time, the script checks them before it looks for the row, and for an existing row they are discarded. Pass the suggestion's own, written as for a new row. |
+| T5-e | Fixed in the rules, and pointed to from `collect` step 7 and `docs-check` step 3: tell a subagent to open only the page named and to follow no links, since a page it opens counts toward the limit. |
+| T5-f | Fixed in `docs-check` step 5: an entry "dated on or after" the row's `docsVerified` date, not "newer than". |
+| T5-g | Stated in `design.md` as a seventh limit: a long page is read in part, so a row can be found still right on a summary. Not otherwise changed. |
+| T5-h | No change. |
+
+`design.md` also now says that two live runs have exercised matching, and what the
+second one showed.
+
+444 tests pass, as before. The plugin validates, with the same notes as before.
+
+Still not covered by any round: the round 14 fixes, these fixes, any live run of
+the wording as it now stands, Windows, Linux, and PowerShell 7.4 itself.
+
+## Round 15 — 2026-11-27
+
+Scope: the round 14 fixes, committed, and the second trial fixes, not committed. One
+fresh reviewer covering code, tests, skills and docs, working on a copy. The
+reviewer was told that broad paper trials of matching were not needed, and that
+small ones aimed at the changed wording were welcome.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: five minors and eight nits. Three of the
+minors come from the second trial fixes, one is an older test gap that the T5-d fix
+now leans on, and one is `design.md` left out of date. 444 tests passed. With
+comment lines set aside, the script differs from commit `b28b4f8` only in the help
+example, and all 21 patterns are unchanged. The reviewer reproduced the two
+mutations of the round 14 fixes. Of its own sixteen mutations, eight were caught.
+Three of the survivors matter (R15-4) and two matter a little (R15-11). It tried 55
+strings against the `Pwd=` pattern and found no untrue statement in the comment.
+
+Paper trials, six fresh agents on three models: evidence, not a measurement.
+
+- `docs-check` steps 3 to 5, three agents: seven rows, five changelog entries and
+  eight pages. The first seven pages were the same for all three, and the eighth
+  split two to one (R15-10). A caveat on an open row was revised and flagged by all
+  three, with the caveat's page as the link (R15-2). A dismissed row with the same
+  caveat got nothing. A renamed field on a snoozed row was revised by all three and
+  flagged by two (R15-6). With one page left, all three opened the changelog's page.
+- `collect` steps 4 and 5, three agents: five rows and nine entries. All three gave
+  the same counts. On an entry naming two commands, one split it and two made one
+  wider row (R15-1). An entry that did not say what it covered went to the dismissed
+  row as a close call for all three. One worded as "across many kinds of task" was a
+  new row for all three (R15-9). Prompt advice that names a pattern was kept by all
+  three.
+
+Resolutions: R14-3, R14-13, T5-d, T5-f and T5-g held. R14-2 held in part (R15-9).
+R14-8 held in part (R15-12). T5-a held in part (R15-2, R15-3, R15-6). T5-b held in
+part (R15-1). T5-c held in part (R15-8). T5-e held in part (R15-7).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R15-1 | Minor | `collect` step 4 against the rules. A suggestion that names two commands, one of which a decided row covers, has two answers. Split it, and the covered part is suppressed and the other is new. Read it as wider than the row, and it is one new open row that covers the decided thing again. One agent split and two made the wider row. Made by the T5-b fix. | The owner's choice of which wins, then wording |
+| R15-2 | Minor | `docs-check` step 4, "pass the page the revised one rests on". A revision for a caveat rests on two pages: the feature's and the one stating the caveat. All three agents passed the caveat's page, which replaces the row's link. That page is then the row's own page, and the feature's page is no longer read for the row. Made by the T5-a fix. | Wording |
+| R15-3 | Minor | `docs-check` step 4, the new case sends a flag. On a snoozed row the flag makes a second look. If the user keeps the row snoozed, the decline is recorded for good, so the row's one second look is spent on a caveat and a later, better feature is refused while the row is set aside. For a row that has already declined, the revision is dropped and the skill says to leave it out of the report. Adopted rows, the ones in use, never get a caveat. `design.md` states none of this. Made by the T5-a fix. | The owner's decision, then wording and a line in `design.md` |
+| R15-4 | Minor, test gap | The test that a repeat sighting keeps the row's wording pins the title only. Mutants that overwrite the feature, the recommendation or the pattern on a repeat `add` each pass all 444 tests. The rules now tell the model to pass the suggestion's own values every time, so that code is what keeps a decided row's wording. Older gap. | Tests |
+| R15-5 | Minor | `design.md` is out of date in four places since the second trial: how many times `collect` and `docs-check` have run, in two places; "Still to run: a `docs-check` on a later day", which T5-6 ran; and the status line, which gives only the first trial. | Wording |
+| R15-6 | Nit | `docs-check` step 4: a renamed setting inside a feature that is still right fits both the new case and "removed or renamed". One sends a flag and the other does not. "The page now says" cannot be tested, since nothing records what the page said before. | Wording |
+| R15-7 | Nit | Rules, "open only the page you name". The same paragraph says to give a subagent the feature's name. For a new row, a row with no link or a changelog that has moved, the caller has no address to name. "The limit the skill sets": `review` sets none. | Wording, then a live run |
+| R15-8 | Nit | `collect` step 4, prompt advice. The change does more than narrow. Prompt advice that names a pattern is now kept, and the model supplies a feature the report never proposed. Prompt advice with no pattern is counted as too vague, so the first sentence does almost no work. | The owner's decision; a live run |
+| R15-9 | Nit | Rules, "names the wider thing": general words such as "across many kinds of task" were read as naming it. A wide restatement of a dismissed row comes back as a new row. This is T5-3 with a decided row. `design.md` still does not state the cost (R14-7). | The owner's decision; an example in the rules; a line in `design.md` |
+| R15-10 | Nit | `docs-check` step 3.3, "oldest or missing": with one page left, a row with no date and the row with the oldest date tie. Older text. | Wording |
+| R15-11 | Nit, test gap | The tests added for R14-13 pin one side. A mutant that accepts any characters and then a quote after a placeholder survives. So does one that accepts a quoted placeholder before white space or the end of the text. | Tests |
+| R15-12 | Nit | Statements that are not true or not exact. (a) The T5-a entry above says a later run will not look at the two rows again. It will: step 3.3 reads every row's own page on each run, and the date only sets the order. (b) `design.md` says eight of ten candidates were matched; by T5-5 that is rows. (c) `design.md`: a candidate can now also be one part of a suggestion. (d) `design.md`, "How it works", leaves out the caveat revision. (e) `design.md`, "It is still the first eval to write": "it" no longer refers to anything. (f) The R14-3 (e) entry above says "ahead of the order of the steps"; the skill says "ahead of the order here", which can be read two ways with the same result. | Wording |
+| R15-13 | Nit | `design.md` states the seventh limit, but nothing asks a run to say when "still right" rests on a summary. Whether several reads of one page count as one page is not stated. | The owner's decision |
+
+The reviewer's judgement: the matching rule is converged enough to stop wording
+rounds on it. The second trial fixes need three decisions from the owner before
+they are stable (R15-1, R15-2, R15-3), each a sentence or two once made. Then: the
+three assertions for R15-4, `design.md` brought up to date, a live run with a
+ledger that forces what no live run has exercised (a row with no link, a changelog
+page that bears on a row, a caveat, a flag and a refused flag), and a first
+`collect` eval from the cases that split here and in round 14.
+
+Not checked by the reviewer: any live run, the real ledger, any transcript, a real
+changelog or docs read, `claude plugin validate`, timing, Windows, Linux, and
+PowerShell 7.4 itself. In its trials: the instruction to a subagent (T5-e), the
+limit of seven new rows, a refused flag, and `collect` steps 6 to 8.
+
+The reviewer reported one departure from its rules: a shell command of its own
+listed the real ledger folder. It says the command printed nothing, and that it
+read, used and wrote nothing there.
+
+## Round 15 fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits. **Not reviewed.** The owner chose
+the author's answer to each of R15-1, R15-2 and R15-3, and chose to commit without
+a further round. No line of code in the script changed, and no comment: the tests,
+the rules, `collect`, `docs-check` and `design.md` did.
+
+| # | Resolution |
+|---|---|
+| R15-1 | Fixed in `collect` step 4 and the rules. The owner's choice was that splitting wins. As written: a suggestion that lists several commands, tools, checks or kinds of file is one pattern, and is split only where an existing row is about some of the things listed and not the others. The things the row covers are one part and the rest are another. The limit to that case is the author's: splitting every list would make one row for each thing listed where no row exists yet. The rules say that such a list is not "about more" than the row. Not tested: this is wording for the model. |
+| R15-2 | Fixed in `docs-check` step 4. A revision that only adds a caveat keeps the row's own page as its link, even where another page states the caveat. Where the row's own page was not read, it passes the row's own link, or the page that states the caveat if the row has none. |
+| R15-3 | Fixed in `docs-check` step 4 and `design.md`. The caveat case sends no flag: it corrects the advice and does not ask for a second look. So it does not use up a set-aside row's one second look, and it is not refused on a row that has declined one, since the script refuses only an update that carries a flag. `design.md` says this, and that adopted rows are not re-checked, so a caveat on a feature in use is not reported. |
+| R15-4 | Tests added. A repeat sighting keeps the row's title, pattern, recommendation and feature, each pinned by its own case. A dismissed row and an adopted row each keep all four when a sighting passes four different values. |
+| R15-5 | Fixed in `design.md`: the status line, the two run counts in the table, the note on what is still to run, and the line under "Before publishing". `collect` has run three times, `docs-check` twice and `review` once. |
+| R15-6 | Fixed with R15-3. The caveat case now names a setting with a new name, and the other case is for the feature itself being removed or renamed. "The page now says" is now "the recommendation as worded does not allow for something the docs say". |
+| R15-7 | Fixed in the rules: a subagent opens one page and follows no links from it, the page named or, where the caller has no address, the docs page for the feature. The limit is "the skill's limit on pages, where the skill sets one". Both skills now say "one page only". Not tried live. |
+| R15-8 | Not changed. Whether prompt advice that names a pattern should be kept is the owner's call. |
+| R15-9 | Stated in `design.md`: a suggestion that names something wider than a row is a different pattern, so a wide restatement of a dismissed row comes back as a new row. This also answers R14-7. The rule is not changed. |
+| R15-10 | Fixed in `docs-check` step 3.3: rows with no date first, then the rest, oldest date first. |
+| R15-11 | Tests added: a value that goes on after a placeholder with a quote further on is refused, and a placeholder inside quotes is refused before a space and at the end of the text. |
+| R15-12 | (a) Corrected here. The T5-a entry in the second trial says a later run will not look at the two rows again. It will: step 3.3 reads every row's own page on each run. (b), (c), (e) Fixed in `design.md`. (d) Fixed in `design.md`, "How it works". (f) Corrected here. The R14-3 (e) entry says "ahead of the order of the steps"; the skill says "ahead of the order here". |
+| R15-13 | Not changed. The owner's call. |
+
+452 tests pass, up from 444. Five mutations were run against the whole suite. Three
+made a repeat `add` overwrite the row's pattern, recommendation or feature. Two were
+in the `Pwd=` pattern: any characters and then a quote allowed after a placeholder,
+and a placeholder inside quotes allowed before white space or the end of the text.
+All five were caught, each by the new tests alone. The plugin validates, with the
+same notes as before.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-9, R14-10, R14-11, R14-12, R14-14, R15-8
+and R15-13. The change to `set-docs` that would close R13-5 is still not made.
+
+Still not covered by any round: these fixes, any live run of the wording as it now
+stands, Windows, Linux, and PowerShell 7.4 itself. No live run has yet had a row
+with no link, a changelog page that bears on a row, a revised recommendation, a
+flag or a refused flag.

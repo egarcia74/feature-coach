@@ -115,6 +115,9 @@ BeforeDiscovery {
         @{ Name = 'masked value, a backtick and a semicolon in prose, which is a known limit'; Text = 'Mask it in logs as `Pwd=****`; never print the value' }
         @{ Name = 'placeholder inside double quotes, which is a known limit'; Text = 'Server=db;Pwd="<password>";' }
         @{ Name = 'placeholder inside single quotes, which is a known limit'; Text = "Server=db;Pwd='<password>';" }
+        @{ Name = 'placeholder inside quotes before a space, which is a known limit'; Text = 'The guide writes Pwd="<password>" in the sample' }
+        @{ Name = 'placeholder inside quotes at the end of the text, which is a known limit'; Text = 'The guide writes Pwd="<password>"' }
+        @{ Name = 'connection password that goes on after a placeholder, with a quote further on'; Text = 'Server=db;Pwd=<abc>def9"x;' }
     )
     $Prose = @(
         'Store the token: keychain is the right place for it'
@@ -310,10 +313,27 @@ Describe 'ledger.ps1' {
             (Invoke-Ledger list)['items'].Count | Should -Be 1
         }
 
-        It 'keeps the original wording on a repeat sighting' {
+        It 'keeps the original <Field> on a repeat sighting' -ForEach @(
+            @{ Field = 'title'; With = @{ Title = 'A different title' }; Kept = 'Lint files as they are saved' }
+            @{ Field = 'pattern'; With = @{ Pattern = 'A different pattern' }; Kept = 'Lint errors were found late, at commit time' }
+            @{ Field = 'recommendation'; With = @{ Recommendation = 'A different recommendation' }; Kept = 'Add a PostToolUse hook that runs the linter on edited files' }
+            @{ Field = 'feature'; With = @{ Feature = 'skills' }; Kept = 'hooks' }
+        ) {
             New-Row | Out-Null
-            $result = New-Row -With @{ Title = 'A different title' }
+            $result = New-Row -With $With
+            $result['action'] | Should -Be 'updated'
+            $result['item'][$Field] | Should -Be $Kept
+        }
+
+        It 'keeps the wording of a <_> row on a repeat sighting' -ForEach 'dismissed', 'adopted' {
+            New-Row | Out-Null
+            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = $_ } | Out-Null
+            $result = New-Row -With @{ Title = 'A different title'; Pattern = 'A different pattern'; Recommendation = 'A different recommendation'; Feature = 'skills' }
+            $result['action'] | Should -Be 'suppressed'
             $result['item']['title'] | Should -Be 'Lint files as they are saved'
+            $result['item']['pattern'] | Should -Be 'Lint errors were found late, at commit time'
+            $result['item']['recommendation'] | Should -Be 'Add a PostToolUse hook that runs the linter on edited files'
+            $result['item']['feature'] | Should -Be 'hooks'
         }
 
         It 'keeps a <_> row as it is and reports it as suppressed' -ForEach 'dismissed', 'adopted' {

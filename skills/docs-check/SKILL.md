@@ -27,7 +27,8 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    "Nothing to check" and stop.
 
 3. **Read what is new.** Open at most eight pages in a run, counting every page
-   that is opened, including one a subagent opens for you, in this order:
+   that is opened, including one a subagent opens for you. Tell a subagent to open
+   one page only, as the rules say. Open pages in this order:
    1. The Claude Code changelog, https://code.claude.com/docs/en/changelog. This is
       how you learn about features that are new since a row was last verified,
       including ones on pages no row links to. The date wanted is the oldest
@@ -62,7 +63,7 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
       whose feature is `other`, that is the page for the feature its recommendation
       names. A page already opened in step 3.2 counts as read and is not opened
       again. Take first the rows a page opened in step 3.2 bears on, then the rows
-      whose `docsVerified` date is oldest or missing.
+      with no `docsVerified` date, then the rest, oldest date first.
    4. If pages remain, the post list at https://claude.dev and at most two posts
       that bear on a row. Ideas only: confirm anything you want to use in the docs.
 
@@ -72,12 +73,15 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    cases, and each update records that the row was checked today.
    - **You read the row's own page**, as step 3.3 defines it, in step 3.2 or in
      step 3.3. Pass that page as `-DocsUrl`. If you revise the recommendation, pass
-     the page the revised one rests on.
+     the page the revised one rests on. For a revision that only adds a caveat,
+     that is still the row's own page, even where another page states the caveat.
    - **You did not read its own page, but a page from step 3.2 shows that the row
      needs a revised recommendation or a flag.** Make that change. With a revised
-     recommendation, pass the page it rests on. With a flag alone, pass the row's
-     own link. A row that needs a flag alone and has no link is not updated: a
-     link must be a page the row's recommendation rests on.
+     recommendation, pass the page it rests on. With a revision that only adds a
+     caveat, pass the row's own link, or the page that states the caveat if the
+     row has none. With a flag alone, pass the row's own link. A row that needs a
+     flag alone and has no link is not updated: a link must be a page the row's
+     recommendation rests on.
 
    No other row is updated. Each one falls into one of three groups, which step 5
    reports:
@@ -92,7 +96,12 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    - **Still right:** nothing else.
    - **Open or snoozed, and a better-fitting feature exists:** add a revised
      `-Recommendation` and a one-line `-Flag` saying what changed.
-   - **Open or snoozed, and the feature it relies on was removed or renamed:** add a
+   - **Open or snoozed, the feature is still the right one, but the recommendation
+     as worded does not allow for something the docs say, such as a setting it
+     names having no effect in one mode, or having a new name:** add a revised
+     `-Recommendation` that allows for it. Send no flag: this corrects the advice
+     and does not ask for a second look.
+   - **Open or snoozed, and the feature itself was removed or renamed:** add a
      revised `-Recommendation` pointing to the replacement, or a `-Flag` saying the
      row no longer applies if there is none.
    - **Dismissed, and the docs now offer something the row's note or wording suggests
@@ -108,7 +117,7 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    many rows were checked and are still right, and the rows you did not update, by
    the three groups in step 4. For the second group, say what the page showed, and
    that the row itself still shows its old advice. For the third, name any row
-   that a changelog entry bears on, if the entry is newer than the row's
+   that a changelog entry bears on, if the entry is dated on or after the row's
    `docsVerified` date. If the row has no date, or the entries came back without
    dates, any entry you read that bears on it will do. The user can run the check
    again for those. If the changelog read was of unknown reach, stopped short or
