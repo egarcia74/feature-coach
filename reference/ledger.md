@@ -59,7 +59,9 @@ What comes back:
 
 - `created`: a new row. Tell the user about it.
 - `updated`: an open row seen again. Mention it only if the count is notable.
-- `suppressed`: the user has adopted, dismissed or snoozed this row. Say nothing.
+- `suppressed`: the user has adopted, dismissed or snoozed this row. Do not show it
+  as a recommendation. A skill may count it, or name the row as the nearest to a new
+  one.
 
 `seenCount` is the number of days on which the pattern was seen. Adding the same row
 twice in one day counts once.
@@ -103,13 +105,84 @@ A flagged row stays listed as a second look until the user answers about it.
 ## Fingerprints
 
 A fingerprint is a short slug naming the pattern: lower-case letters, digits and
-single hyphens, 60 characters at most. For example `lint-on-save-hook`. The script
-rejects anything else and suggests a valid form.
+single hyphens, 60 characters at most. For example `lint-errors-found-late`. The
+script rejects anything else and suggests a valid form.
+
+A pattern is what was observed: the thing that kept going wrong, or the work the user
+kept doing by hand. It is not the remedy. Two suggestions describe the same pattern
+when they point at the same friction, even if they word it differently or propose
+different features for it. Two suggestions that propose the same feature for
+different frictions are different patterns.
 
 Dedup only works if the same pattern always gets the same fingerprint. Before adding,
-run `list` and reuse an existing fingerprint when a row already describes the pattern,
-even if the new suggestion words it differently. Create a new fingerprint only for a
-pattern with no row.
+run `list`, compare the suggestion with each row's `pattern`, and reuse the row's
+fingerprint when the pattern is the same. The numbered cases below say when a
+suggestion gets a new fingerprint.
+
+To compare, put what the suggestion observed into one sentence, as you would write a
+`pattern`. Then look for a difference in what was observed. Three kinds count:
+
+- what went wrong: lint errors found late, and not a build watched until it
+  finished;
+- what kind of work was done by hand: drafting release notes, and not checking a
+  migration;
+- what it was about, meaning a different command, tool or check, or a different
+  kind of document or file: permission prompts for web fetches, and not permission
+  prompts for test runs; migration files, and not seed data files.
+
+These do not count: other wording; a different feature proposed; when in a session,
+at what stage or how often the thing happened; what the work started from; which
+project, folder or particular files it showed up in. A check is what is checked,
+not the stage it runs at: lint at commit and lint in the pipeline are one check.
+
+Where a suggestion is about part of what a row is about, such as one command of the
+tool the row names, it is the same pattern. Where it is about more than the row is,
+such as every shell command where the row names one tool, it is a different
+pattern. That holds only where the suggestion names the wider thing. A suggestion
+that does not say what it covers is not about more: it says too little, which is
+"you cannot tell" below.
+
+A suggestion that names neither a kind of work nor a thing going wrong has no
+pattern. It is not compared with any row and is not recorded.
+
+Compared with any one row, a suggestion is one of three things:
+
+- **The same pattern:** there is no difference, or only ones that do not count.
+- **A different pattern:** there is a difference that counts. That includes every
+  row about another kind of work and another thing going wrong.
+- **You cannot tell:** the suggestion is about the same kind of work or the same
+  thing going wrong as the row, but it says too little to settle the rest, or you
+  are not sure whether a difference is of a kind that counts.
+
+Give the suggestion its fingerprint by the first of these that applies:
+
+1. It is the same pattern as a row: reuse that row's fingerprint.
+2. You cannot tell it from a row the user has adopted, dismissed or snoozed: reuse
+   that row's fingerprint. Raising a decided row again under a new name costs more
+   than losing a near-duplicate.
+3. Anything else: give it a new fingerprint. That covers a suggestion that is a
+   different pattern from every row, even from one the user has decided on. It
+   also covers one you cannot tell from an open row: the user sees both rows.
+
+If more than one row fits under 1, or under 2, take a decided row before an open
+one, and then the one that comes first in `list`.
+
+A suggestion matched to a decided row is suppressed and never shown. A match made
+under 2 is a close call. A match made under 1 is not, whatever differences that do
+not count were set aside. The skill says how to count the close calls and reports
+how many.
+
+A row holds one recommendation for its pattern. A suggestion that proposes a
+different feature for a pattern that already has a row is therefore not recorded:
+`add` counts the sighting and keeps the row's wording. A different feature here
+means a different mechanism, such as a skill where the row has a hook, or another
+hook event. The same mechanism in other words is not a different feature.
+
+- **The row is open:** tell the user which row it was and which feature the
+  suggestion proposed. `edit` can change the row if the user wants that.
+- **The row is adopted, dismissed or snoozed:** say nothing. The decision covers the
+  pattern, not only the feature first proposed for it. `docs-check` is what looks
+  for a better feature for a row that is not adopted.
 
 ## What goes in a row
 
@@ -166,3 +239,7 @@ When you search or fetch, use the feature's name only. Never put row text, proje
 names or anything else from the user's sessions into a search query or a URL. The
 same holds for a lookup you hand to a subagent: give it the feature's name and your
 question about the docs, and nothing from the report, the ledger or the session.
+
+Two things from the ledger may go into a lookup. One is a row's `docsUrl`, which is
+the address of a docs page and holds nothing from a session. The other is the month
+that a read of the changelog goes back to, taken from a row's `docsVerified` date.

@@ -17,7 +17,7 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
 
 What the user typed after the command: `$ARGUMENTS`
 
-- If that holds decisions (for example `dismiss lint-on-save-hook; snooze test-allowlist 60 days`),
+- If that holds decisions (for example `dismiss lint-errors-found-late; snooze test-runs-prompt-each-time 60 days`),
   or the user's message already says what to do with particular rows, follow **Record**.
 - Otherwise follow **Show**.
 

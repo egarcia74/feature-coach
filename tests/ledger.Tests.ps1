@@ -66,8 +66,55 @@ BeforeDiscovery {
         @{ Name = 'short environment password name'; Text = 'export DB_PWD=Hunter2abc' }
         @{ Name = 'quoted environment password name'; Text = 'SA_PWD="Hunter2abc"' }
         @{ Name = 'password name that starts with an underscore'; Text = '_pwd=Hunter2abc' }
+        @{ Name = 'environment password name with spaces round the equals sign'; Text = 'DB_PWD = Hunter2abc' }
+        @{ Name = 'environment password of eight characters'; Text = 'DB_PWD=Hunter2a' }
+        @{ Name = 'environment password name with tabs round the equals sign'; Text = "DB_PWD`t=`tHunter2abc" }
+        @{ Name = 'lower-case connection password name'; Text = 'Server=db;pwd=hunterabc;' }
+        @{ Name = 'upper-case connection password name'; Text = 'Server=db;PWD=hunterabc;' }
+        @{ Name = 'connection password name after a hyphen'; Text = 'x-pwd=hunterabc' }
+        @{ Name = 'connection password name after a full stop'; Text = 'db.pwd=hunterabc' }
+        @{ Name = 'mixed-case connection password name'; Text = 'Server=db;pWd=hunterabc;' }
+        @{ Name = 'connection password name after a slash'; Text = 'conn/pwd=hunterabc' }
+        @{ Name = 'connection password name after an ampersand'; Text = 'user=app&pwd=hunterabc' }
+        @{ Name = 'connection password name after a question mark'; Text = 'the query is ?pwd=hunterabc' }
+        @{ Name = 'environment password name with no-break spaces round the equals sign'; Text = "DB_PWD$([char]0xA0)=$([char]0xA0)Hunter2abc" }
+        @{ Name = 'single-quoted environment password'; Text = "SA_PWD='Hunter2abc'" }
+        @{ Name = 'double-quoted connection password'; Text = 'Server=db;Pwd="hunterabc";' }
+        @{ Name = 'single-quoted connection password'; Text = "Server=db;Pwd='hunterabc';" }
+        @{ Name = 'variable-shaped connection password with a semicolon inside'; Text = 'Server=db;Pwd=${ab;Fake9};' }
+        @{ Name = 'variable-shaped connection password with a brace inside'; Text = 'Server=db;Pwd=${ab{Fake9}};' }
+        @{ Name = 'pipeline-variable-shaped connection password with a bracket inside'; Text = 'Server=db;Pwd=$(ab(Fake9));' }
+        @{ Name = 'template-shaped connection password with a brace inside'; Text = 'Server=db;Pwd={{ab{Fake9}}};' }
+        @{ Name = 'variable with a space inside, which is a known limit'; Text = 'The template has Pwd=${DB PASSWORD}; in it' }
+        @{ Name = 'pipeline variable with a space inside, which is a known limit'; Text = 'The template has Pwd=$(DB PASSWORD); in it' }
+        @{ Name = 'template entry with a space inside, which is a known limit'; Text = 'The template has Pwd={{db password}}; in it' }
+        @{ Name = 'pipeline-variable-shaped connection password with a semicolon inside'; Text = 'Server=db;Pwd=$(ab;Fake9);' }
+        @{ Name = 'template-shaped connection password with a semicolon inside'; Text = 'Server=db;Pwd={{ab;Fake9}};' }
+        @{ Name = 'variable-shaped connection password with an opening brace inside'; Text = 'Server=db;Pwd=${ab{Fake9};' }
+        @{ Name = 'variable-shaped connection password with a closing brace inside'; Text = 'Server=db;Pwd=${ab}Fake9};' }
+        @{ Name = 'pipeline-variable-shaped connection password with an opening bracket inside'; Text = 'Server=db;Pwd=$(ab(Fake9);' }
+        @{ Name = 'pipeline-variable-shaped connection password with a closing bracket inside'; Text = 'Server=db;Pwd=$(ab)Fake9);' }
+        @{ Name = 'template-shaped connection password with an opening brace inside'; Text = 'Server=db;Pwd={{ab{Fake9}};' }
+        @{ Name = 'template-shaped connection password with a closing brace inside'; Text = 'Server=db;Pwd={{ab}Fake9}};' }
+        @{ Name = 'access token name that starts with an underscore'; Text = '_pat=Hunter2abc' }
+        @{ Name = 'short secret name that starts with an underscore'; Text = '_pass=Hunter2abc' }
+        @{ Name = 'token name with a suffix that starts with i'; Text = 'tokenId=abc12345xyz' }
+        @{ Name = 'passwd assignment'; Text = 'passwd=Hunter2abc' }
+        @{ Name = 'API key name with an underscore'; Text = 'api_key=abc12345xyz' }
+        @{ Name = 'API key name with a hyphen'; Text = 'api-key=abc12345xyz' }
+        @{ Name = 'API key name in one word'; Text = 'apikey=abc12345xyz' }
+        @{ Name = 'access key name with an underscore'; Text = 'access_key=abc12345xyz' }
+        @{ Name = 'access key name with a hyphen'; Text = 'access-key=abc12345xyz' }
+        @{ Name = 'access key name in one word'; Text = 'accesskey=abc12345xyz' }
+        @{ Name = 'password with two spaces round the equals sign'; Text = 'password  =  Hunter2abc' }
+        @{ Name = 'password with a line break after the equals sign'; Text = "password=`nHunter2abc" }
+        @{ Name = 'password with a semicolon in its first characters'; Text = 'password=Hu;nter2abc' }
+        @{ Name = 'folder after a name ending in _PWD, which is a known limit'; Text = 'The shell keeps the last folder in OLD_PWD=/repo/app2 after cd' }
+        @{ Name = 'placeholder holding a digit after a name ending in _PWD, which is a known limit'; Text = 'The compose file reads MYSQL_PWD=${DB_PASSWORD2} from the environment' }
         @{ Name = 'placeholder, a bracket and a semicolon in prose, which is a known limit'; Text = 'Replace it (Pwd=<password>); the value comes from the vault' }
         @{ Name = 'masked value, a backtick and a semicolon in prose, which is a known limit'; Text = 'Mask it in logs as `Pwd=****`; never print the value' }
+        @{ Name = 'placeholder inside double quotes, which is a known limit'; Text = 'Server=db;Pwd="<password>";' }
+        @{ Name = 'placeholder inside single quotes, which is a known limit'; Text = "Server=db;Pwd='<password>';" }
     )
     $Prose = @(
         'Store the token: keychain is the right place for it'
@@ -149,6 +196,18 @@ BeforeDiscovery {
         "The table shows Pwd=<password>`tin its first column"
         'The compose file reads MYSQL_PWD=${DB_PASSWORD} from the environment'
         'The shell keeps the last folder in OLDPWD=/repo/app2 after cd'
+        'Use a placeholder (the sample has [(`Pwd=<password>`)]).'
+        "The sample ends with Pwd=<password>`nand the next line follows"
+        'Mask it (see [Pwd=*].) in the sample'
+        "The sample ends with Pwd=<password>`r`nand the next line follows"
+        'The stress sample nests it as [[[[[(((((Pwd=<password>)))))]]]]] and still reads as prose'
+        "The sample shows Pwd=<password>$([char]0xA0)and the text goes on"
+        'The template reads Pwd=${env:DB_PASSWORD}; from the environment'
+        'The pipeline fills in Pwd=$(Build.DbPassword); at release time'
+        'The chart renders Pwd={{.Values.dbPassword}}; from the values file'
+        'In the sample an empty variable is written Pwd=${}. Fill it in'
+        'In the sample an empty pipeline variable is written Pwd=$(). Fill it in'
+        'An empty template entry is written Pwd={{}}; in the sample'
     )
     $GuardedFields = @(
         @{ Command = 'add'; Field = 'Title' }
@@ -353,12 +412,69 @@ Describe 'ledger.ps1' {
             { New-Row -With @{ Pattern = "Server=db;Pwd=<Fake9!Pass>$_ on the box" } } | Should -Throw '*secret*'
         }
 
+        It 'rejects a connection password after <Name>' -ForEach @(
+            @{ Name = 'a space'; Before = 'ran with ' }
+            @{ Name = 'the start of the text'; Before = '' }
+            @{ Name = 'the start of a line'; Before = "first line`n" }
+            @{ Name = 'a double quote'; Before = 'conn "' }
+            @{ Name = 'a single quote'; Before = "conn '" }
+            @{ Name = 'a colon'; Before = 'conn:' }
+            @{ Name = 'a comma'; Before = 'a,' }
+            @{ Name = 'an equals sign'; Before = 'conn=' }
+            @{ Name = 'a square bracket'; Before = 'see [' }
+            @{ Name = 'a brace'; Before = 'see {' }
+        ) {
+            { New-Row -With @{ Pattern = "${Before}Pwd=hunterabc" } } | Should -Throw '*secret*'
+        }
+
         # Not wanted, but accepted: the guard cannot tell these from a placeholder in prose.
         It 'accepts a password shaped like a whole placeholder, a known limit: <_>' -ForEach @(
             'Server=db;Pwd=<Fake9!Pass>;'
             'Server=db;Pwd=<Fake9!Pass>!'
             'Server=db;Pwd=****!'
             'Server=db;Pwd=<x>: realpass9;'
+        ) {
+            (New-Row -With @{ Pattern = $_ })['action'] | Should -Be 'created'
+        }
+
+        # Not wanted, but accepted: the first pattern does not reach these.
+        It 'accepts a password the _pwd name rule misses, a known limit: <_>' -ForEach @(
+            'dbPwd=Hunter2abc'
+            'SAPWD=Hunter2abc'
+            'DB_PW=Hunter2abc'
+            'my_pwd_old=Hunter2abc'
+            'db-pwd = Hunter2abc'
+            'DB_PWD: "Hunter2abc"'
+            'DB_PWD=Hunterabc'
+            'DB_PWD=12345678'
+            'DB_PWD=Hunte2a'
+        ) {
+            (New-Row -With @{ Pattern = $_ })['action'] | Should -Be 'created'
+        }
+
+        It 'accepts a name that only contains pat or pass: <_>' -ForEach @(
+            'bypass=Hunter2abc'
+            'compat=Hunter2abc'
+            'x_passes=Hunter2abc'
+            'x_pats=Hunter2abc'
+        ) {
+            (New-Row -With @{ Pattern = $_ })['action'] | Should -Be 'created'
+        }
+
+        # Not wanted, but accepted: a quote after a placeholder is taken to end the value.
+        It 'accepts a connection password that goes on after a placeholder and a quote, a known limit: <_>' -ForEach @(
+            'Server=db;Pwd=<abc>"def9xyz;'
+            'Server=db;Pwd=****"def9xyz;'
+            'Server=db;Pwd=<abc>."def9xyz;'
+            'Server=db;Pwd=****)"def9xyz;'
+        ) {
+            (New-Row -With @{ Pattern = $_ })['action'] | Should -Be 'created'
+        }
+
+        # Not wanted, but accepted: white space beside the equals sign defeats the Pwd= pattern.
+        It 'accepts a connection password the Pwd= rule misses, a known limit: <_>' -ForEach @(
+            'Server=db;Pwd =hunterabc;'
+            'Server=db;Pwd= hunterabc;'
         ) {
             (New-Row -With @{ Pattern = $_ })['action'] | Should -Be 'created'
         }

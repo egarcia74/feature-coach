@@ -36,11 +36,33 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    `suggestions.usage_patterns` and `friction_analysis.categories`. That format is
    not documented and can change: if those names are missing, use whatever lists of
    suggestions the report does contain and tell the user the format looked different.
-   Merge suggestions that describe the same pattern. Leave out advice about how to
-   word prompts, which has no feature behind it.
+   Merge suggestions that describe the same pattern, by the test in the rules. A
+   merged candidate keeps the recommendation of the suggestion the report shows
+   happening most often, or of the first if you cannot tell. Leave out advice about
+   how to word prompts, which has no feature behind it. Leave out, and count, any
+   suggestion that names neither a kind of work nor a thing going wrong: the rules
+   say it has no pattern.
 
-5. **Match to existing rows.** Reuse an existing fingerprint when a row already
-   describes the pattern. Only a pattern with no row gets a new fingerprint.
+5. **Match to existing rows.** Compare what each candidate observed with each row's
+   `pattern`, using the test in the rules: they list the kinds of difference that
+   count and the kinds that do not. Then give each candidate its fingerprint by the
+   three numbered cases in the rules:
+   - The same pattern as a row: reuse that row's fingerprint. If the row is open
+     and the candidate proposes a different feature from the row's, as the rules
+     define that, note it.
+   - You cannot tell it from a decided row: reuse that row's fingerprint. This is a
+     close call.
+   - Anything else: a new fingerprint. If an existing row is about the same kind of
+     work or the same thing going wrong, note the nearest one and the difference
+     between the two, or that the candidate said too little to tell. If no row is,
+     note "none".
+
+   Count the close calls now, one for each candidate matched that way. Then merge
+   any candidates that ended with the same fingerprint into one, keeping the
+   recommendation as step 4 says. From here on there is one candidate for each
+   fingerprint, so `add` runs once for each row. The count of close calls stays a
+   count of candidates before this merge, and can be larger than the number of
+   rows suppressed.
 
 6. **Choose the new rows.** If more than seven candidates are new, keep the seven the
    report shows happening most often. The rest wait for the next report.
@@ -60,10 +82,24 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    so repeat sightings are counted. Run `set-docs` for each row you verified.
 
 9. **Report.** One short table of the rows that came back `created`: title,
-   recommendation, and whether the docs were verified. Then one line each for: how
-   many rows were `updated`, how many were `suppressed`, how many new candidates you
-   held back, and any you left out because the docs did not support them. Do not list
-   suppressed rows. End by pointing to `/feature-coach:review`.
+   recommendation, whether the docs were verified, and the nearest existing row as
+   noted in step 5. For that row give its title, its status and the difference, or
+   "too little to tell". Write "none" where step 5 noted none. The nearest row may
+   be one the user has decided on, or one suppressed in this run: name it all the
+   same. That column lets the user catch a decided row coming back under a new
+   name. Then one line each for:
+   - how many rows came back `updated`. Name any whose candidate proposed a
+     different feature from the row's: give the row's title and the feature
+     proposed, and say that the row keeps its own wording;
+   - how many rows came back `suppressed`;
+   - how many candidates were close calls, as counted in step 5, and that this
+     counts candidates and not rows;
+   - how many suggestions you left out in step 4 as too vague to record;
+   - how many new candidates you held back;
+   - any you left out because the docs did not support them.
+
+   Apart from a nearest row, do not list suppressed rows. End by pointing to
+   `/feature-coach:review`.
 
 ## Rules
 

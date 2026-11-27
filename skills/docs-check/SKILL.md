@@ -30,28 +30,65 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    that is opened, including one a subagent opens for you, in this order:
    1. The Claude Code changelog, https://code.claude.com/docs/en/changelog. This is
       how you learn about features that are new since a row was last verified,
-      including ones on pages no row links to. Read back to the oldest
+      including ones on pages no row links to. The date wanted is the oldest
       `docsVerified` date among the rows you are checking, or 90 days back if no row
-      has one. The page is long: ask for the entries since that date, not the whole
-      page. If you cannot read that far back, note the date you reached. If that
-      address has moved, find the changelog from https://code.claude.com/docs.
-   2. Any docs page the changelog points to that bears on a row.
-   3. The page each row links to, or the docs page for its feature area if it has no
-      link, once per distinct page. Take rows whose `docsVerified` date is oldest or
-      missing first.
+      has one. It is a day, and it is what the read is judged against. The page is
+      long and lists the newest release first: ask for the entries back to the
+      start of the month the date wanted falls in. A whole month gives away less of
+      the ledger than a day would, and it is the only date a lookup may carry. Ask
+      three more things: the date of the oldest entry returned, which is the date
+      reached; the date of the next entry down the page after that one; and whether
+      every entry from the top of the page down to the oldest one returned is in
+      the answer, or some were left out or condensed. Then judge the read:
+      - No dates came back: its reach is unknown. Judge nothing more about the
+        read, and carry on with step 3.2.
+      - It went far enough if the date reached is on or before the date wanted, or
+        if the next entry down the page is older than the date wanted. Otherwise
+        it stopped short.
+      - Whether or not it went far enough, it has a gap if entries above the oldest
+        one returned were left out or condensed, or if the answer does not say.
+
+      Note what you found. If that address has moved, find the changelog from
+      https://code.claude.com/docs.
+   2. Any docs page the changelog points to that bears on a row, in the order the
+      changelog gives them. For a row with no link, read the row's own page
+      straight after such a page if a page remains, ahead of the order here: a
+      flag sent alone needs the row's own page as its link. With only one page
+      left, open the changelog's page all the same: a revised recommendation can
+      rest on it. Where the changelog's page is itself the row's own page, as
+      step 3.3 defines it, there is nothing more to read for that row.
+   3. Each row's own page, once per distinct page: the page the row links to, or
+      the docs page for its feature area if it has no link. For a row with no link
+      whose feature is `other`, that is the page for the feature its recommendation
+      names. A page already opened in step 3.2 counts as read and is not opened
+      again. Take first the rows a page opened in step 3.2 bears on, then the rows
+      whose `docsVerified` date is oldest or missing.
    4. If pages remain, the post list at https://claude.dev and at most two posts
       that bear on a row. Ideas only: confirm anything you want to use in the docs.
 
-   If you run out of pages, note which rows you did not reach.
+   If you run out of pages, note which rows you read no page for.
 
-4. **Update every row you covered** with `set-docs`, one after another. Always pass the
-   page you read as `-DocsUrl`, which records that the row was checked today.
+4. **Update rows** with `set-docs`, one after another. A row is updated in two
+   cases, and each update records that the row was checked today.
+   - **You read the row's own page**, as step 3.3 defines it, in step 3.2 or in
+     step 3.3. Pass that page as `-DocsUrl`. If you revise the recommendation, pass
+     the page the revised one rests on.
+   - **You did not read its own page, but a page from step 3.2 shows that the row
+     needs a revised recommendation or a flag.** Make that change. With a revised
+     recommendation, pass the page it rests on. With a flag alone, pass the row's
+     own link. A row that needs a flag alone and has no link is not updated: a
+     link must be a page the row's recommendation rests on.
 
-   A row is covered when you have read its page and your changelog read reaches back
-   to its `docsVerified` date. A row with no date is covered by its page alone. If
-   the changelog read stopped short of a row's date, the row is not covered: run
-   `set-docs` for it only if it needs a flag or a revised recommendation. A row that
-   is still right then keeps its old date, so the next run reads that stretch again.
+   No other row is updated. Each one falls into one of three groups, which step 5
+   reports:
+   - a page from step 3.2 was read for it and showed no change, but its own page
+     was not read;
+   - a page from step 3.2 showed that it needs a flag, but it has no link;
+   - no page was read for it.
+
+   Update a row even if the changelog read stopped short of the row's date: the
+   date records the day the row was checked against the docs, and step 5 reports
+   the short read. What to send with each update:
    - **Still right:** nothing else.
    - **Open or snoozed, and a better-fitting feature exists:** add a revised
      `-Recommendation` and a one-line `-Flag` saying what changed.
@@ -67,10 +104,25 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    page and any revised recommendation were dropped. Leave the row out of your
    report.
 
-5. **Report**, briefly: rows revised and why, rows flagged for a second look, and
-   rows you did not reach. If the changelog read stopped short, give the date you
-   reached and the rows that keep their old date because of it. If nothing changed,
-   say so in one line. Point to `/feature-coach:review` if anything was flagged.
+5. **Report**, briefly: rows revised and why, rows flagged for a second look, how
+   many rows were checked and are still right, and the rows you did not update, by
+   the three groups in step 4. For the second group, say what the page showed, and
+   that the row itself still shows its old advice. For the third, name any row
+   that a changelog entry bears on, if the entry is newer than the row's
+   `docsVerified` date. If the row has no date, or the entries came back without
+   dates, any entry you read that bears on it will do. The user can run the check
+   again for those. If the changelog read was of unknown reach, stopped short or
+   had a gap, always say so:
+   - Unknown reach: say that no dates came back, so how far the read went is not
+     known.
+   - Stopped short: give the date wanted and the date reached, and say that
+     releases older than the date reached, back to the date wanted, were not read.
+   - A gap: say that some releases newer than the date reached were left out or
+     condensed, or that the answer did not say whether any were.
+
+   In each case say that a later run will not go back for what was missed. If
+   nothing changed, say so in one line. Point to `/feature-coach:review` if anything
+   was flagged.
 
 ## Rules
 
@@ -78,4 +130,5 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
   tour of new features.
 - Do not change any row's status.
 - Every change goes through the ledger script. Write no other files.
-- When you fetch or search, use feature names only, as the rules say.
+- When you fetch or search, use feature names only, as the rules say. The rules
+  name the two exceptions: a row's stored docs link, and the month in step 3.

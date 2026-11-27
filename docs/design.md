@@ -1,8 +1,8 @@
 # Feature Coach design
 
-Status: version 0.1, under review. Built and unit-tested. Each skill has been run
-once in a live session, in the owner's first trial on 2026-11-25; the second
-`collect`, which tests dedup, has not. See [review-log.md](review-log.md) for the
+Status: version 0.1, under review. Built and unit-tested. Each skill has been run in
+a live session, in the owner's first trial on 2026-11-25 and 26: `collect` twice,
+`review` and `docs-check` once. See [review-log.md](review-log.md) for the
 review rounds and trial results, and [research-findings.md](research-findings.md)
 for the evidence.
 
@@ -16,7 +16,7 @@ The owner's full wish list, and where each item stands:
 
 | Goal | Status in 0.1 |
 |---|---|
-| Recommend features based on real usage | Built, run once: `/feature-coach:collect`, on top of `/insights` |
+| Recommend features based on real usage | Built, run twice: `/feature-coach:collect`, on top of `/insights` |
 | A slash command to review recommendations | Built, run once: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
 | Re-check recommendations as the docs change | Built, run once: `/feature-coach:docs-check`. Run by hand; not scheduled |
@@ -49,7 +49,7 @@ The owner's full wish list, and where each item stands:
 Feature Coach does not read session transcripts. `/insights` does that, and its
 format is the product's to change.
 
-Four limits of this loop are worth knowing:
+Six limits of this loop are worth knowing:
 
 - **Nothing prompts the user to run it.** Until there is a scheduled job or an
   in-session nudge, the loop runs only when the user remembers.
@@ -59,10 +59,50 @@ Four limits of this loop are worth knowing:
 - **The hand-off from `/insights` rests on one observation.** The shape of its output
   is undocumented. `collect` is told what to do if it changes, but that is untested.
 - **Dedup depends on the model reusing fingerprints.** The script matches rows by
-  fingerprint exactly. Whether `collect` reliably gives a recurring pattern the same
-  fingerprint is untested, and a dismissed suggestion coming back under a new name is
-  the most likely way the "never twice" promise fails. This is the first thing to
-  watch in a trial and the first eval to write.
+  fingerprint exactly; deciding that two suggestions are the same pattern is the
+  model's judgement. The rules define a pattern as the friction, not the remedy, and
+  give a test: they list the kinds of difference that make a different pattern, and
+  the kinds that do not. Which kind a given difference is remains the model's
+  judgement. Five things follow, each by choice:
+  - The same thing going wrong about a different command, tool or check, or a
+    different kind of file, is a different pattern. So a user who dismissed a
+    suggestion about one command is shown the like suggestion about another, as a
+    new row beside the nearest one.
+  - A suggestion too vague to name a kind of work or a thing going wrong is not
+    recorded. The report counts these and does not show them.
+  - A different remedy for a friction that already has a row is not recorded. For an
+    open row, `collect` says so in its report. For a decided row it says nothing:
+    the decision is taken to cover the friction. So a row the user adopted is never
+    raised again, even if the friction goes on, and a new answer to a dismissed or
+    snoozed one reaches the user only as a flag from `docs-check`.
+  - A suggestion the model cannot tell from a decided row is matched to it and
+    suppressed. The report counts these close calls, one for each candidate: a
+    candidate is one suggestion, or several that `collect` merged as one pattern. It
+    does not name them: naming them would raise the same decided row on every run.
+    A wrong match of this kind therefore shows only as a number, and whether that
+    number tells the user anything has not been tried. A suggestion the model
+    cannot tell from an open row, and from no decided one, is added as new.
+  - The opposite error, a decided row coming back under a new name, is the most
+    likely way the "never twice" promise fails. So `collect` names the nearest
+    existing row and its status beside each new one. The same judgement writes that
+    column: it helps the user check, and is not a second opinion.
+
+  One live run has exercised matching, a day after the first report and on the
+  wording before the round 9 fixes: the easy case. The wording as it now stands has
+  had no live run. It is still the first eval to write.
+- **The docs check can miss a release.** The changelog is too long to read whole, and
+  a run reads back only as far as one read reaches. A row is dated on the day its own
+  page is read, or the day a page the changelog points to revises or flags it, so a
+  later run does not go back for releases an earlier one missed.
+  The run reports the gap when it happens. A change in that gap is caught only if it
+  shows on a page a row links to.
+- **A row with no link is hard to flag.** A flag sent alone can be recorded only
+  once the row's own page has been read, since a flag needs a link and the link
+  must be a page the advice rests on. A flag sent with a revised recommendation
+  rests on the page behind the revision, so it needs no such read. `docs-check`
+  reads the row's own page next when it has a page left. If it has none, the row
+  keeps its old advice and only the run's report says what was found. Flagging
+  without a link would need a change to the script.
 
 ## Parts
 
@@ -136,7 +176,10 @@ date whichever command reaches the row first, so every command sees the status t
 `list` would show.
 
 Lookups use feature names only. The skills are told never to put row text or anything
-from a session into a search or URL.
+from a session into a search or URL. The rules name two exceptions, both from the
+ledger: a row's stored docs link, which the script accepts only as an https address
+on claude.com with no query string, and the month that a changelog read goes back
+to.
 
 Sharing the ledger, for example as an Artifact, is a separate future step. It would
 be an explicit export that the user reviews before anything leaves the machine. It
@@ -158,8 +201,9 @@ would not be the ledger itself.
 The owner's first trial began on 2026-11-25 on their own machine. The plugin was
 loaded by adding the folder's absolute path to `CLAUDE_CODE_PLUGIN_DIRS`, which the
 desktop app reads. In a terminal, `claude --plugin-dir <path to this folder>` does
-the same. The steps are numbered as in [review-log.md](review-log.md), which holds
-the results.
+the same. The loaded folder is this working copy, so a new session runs whatever is
+on disk, reviewed or not. The steps are numbered as in
+[review-log.md](review-log.md), which holds the results.
 
 1. **Done.** `/insights`, then `/feature-coach:collect`. The report's JSON was in the
    conversation and rows were created.
@@ -168,10 +212,16 @@ the results.
    the skills' permission rule works with `pwsh` before the script path, a form the
    docs do not show.
 3. **Done.** `/feature-coach:docs-check`. Only its web fetches prompted.
-4. **Not yet run.** `/insights` and `/feature-coach:collect` again on a later day.
-   This should confirm that rows the user has decided on come back as suppressed and
-   are not recreated under new names. A `docs-check` on a later day would also show
-   in a live run that `set-docs` moves a row's date.
+4. **Done.** `/insights` and `/feature-coach:collect` again a day later. The owner
+   reports that the session was in auto mode; the transcript does not record it. The
+   rows the user had decided on came back as suppressed, the open rows were counted
+   again under their fingerprints, and one new row was created. That no decided row
+   came back under a new name rests on the author's reading. The round 9 reviewer
+   agreed, provided the first report did not carry the same suggestion, which was
+   not checked.
+
+Still to run: a `docs-check` on a later day, which would show in a live run that
+`set-docs` moves a row's date.
 
 ## Before publishing
 
@@ -185,8 +235,12 @@ the results.
   as `/feature-coach:review <decisions>` or allows the script in their own settings.
 - Only macOS has been tested. Windows and Linux, and PowerShell 7.4 itself, have not.
 - The directory validator wants a README and a licence. Neither exists.
-- Each skill has been run only once in a live session, by the owner, and there are
-  no evals.
+- The skills have had only the owner's live runs, `collect` twice and the other two
+  once, and there are no evals.
+- An editor extension has written `.github/instructions/codacy.instructions.md` into
+  this folder. It holds instructions for AI coding agents and is no part of the
+  plugin. Git ignores it, but a zip of the folder would carry it: package from a
+  clean checkout.
 - All three skills fetch docs pages, which will prompt unless the user has allowed
   the docs domains.
 
@@ -203,6 +257,9 @@ the results.
 
 ## How this project is reviewed
 
-Every design, plan and code change is reviewed by an independent agent before it is
-loaded, committed or built on. Reviewers report and do not fix. Rounds repeat until
-one finds nothing material. Each round is recorded in [review-log.md](review-log.md).
+Every design, plan and code change is reviewed by an independent agent. The aim is
+for that to happen before the change is loaded, committed or built on. Where the
+owner chooses otherwise, the log says so: the round 8 fixes were loaded in trial
+step 4 and committed before round 9 reviewed them. Reviewers report and do not fix.
+Rounds repeat until one finds nothing material. Each round is recorded in
+[review-log.md](review-log.md).

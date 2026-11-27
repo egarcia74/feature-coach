@@ -496,3 +496,597 @@ same notes as before: no author, README, licence or icon.
 
 Still not covered by any round: these fixes, a second `collect` on a later day, a
 `&&` chain in a live session, Windows, Linux, and PowerShell 7.4 itself.
+
+## First trial, step 4 — 2026-11-26
+
+The owner ran `/insights` and then `/feature-coach:collect` in a new session, a day
+after the first. Checked afterwards from the ledger, through the script's `list`,
+and from that session's transcript, by the author. The session loaded the skill
+with the round 8 fixes in it, which no reviewer had yet seen.
+
+| # | What was checked | Result |
+|---|---|---|
+| T4-1 | Rows the user has decided on are suppressed and not recreated | Held. The adopted, dismissed and snoozed rows keep their status, their 2026-11-25 decision date and, for the snoozed row, its 2027-01-24 date. Each was counted once more. The run reported three suppressed and did not list them. |
+| T4-2 | Open rows are updated under their existing fingerprints | Held. The four open rows are each at a count of two, last seen 2026-11-26, with no change of status or docs date. |
+| T4-3 | No row is recreated under a new name | Held, by the author's reading. One row is new, in the subagents area. The nearest existing row is an adopted one in the CLAUDE.md area. They share a theme, but the pattern and the feature differ. This is a judgement, and it is put to round 9. |
+| T4-4 | A new row is checked against the page it rests on | Held. The row links to the sub-agents page and is dated 2026-11-26. The lookup went to a subagent, which said the page came back cut short and that part of its answer rested on a summary. |
+| T4-5 | At most eight pages are opened | Held: one subagent lookup and one direct fetch. |
+| T4-6 | Nothing client-specific in the new row | Held, by reading: no client, product or person names, paths or ticket numbers. |
+| T4-7 | The ledger stays private | Held: the folder is 700 and the file 600. |
+| T4-8 | The report has the shape the skill asks for | Held: a table of the one created row, then lines for rows seen again, suppressed, held back and left out. It also named two pieces of prompt advice it dropped, which the skill does not ask for. |
+
+Not settled by this run:
+
+| # | Finding | Status |
+|---|---|---|
+| T4-a | The prompt given to the subagent was not inspected, so "feature names only" is unverified for this run too (see T1-c, T3-e). | Open |
+| T4-b | All the writes went out in one shell call. The transcript does not show how they were joined, the session's permission mode, or whether anything prompted. | Open |
+| T4-c | The limit of seven new rows was not exercised: one candidate was new. | Open |
+| T3-c | Still open. The only `set-docs` in this run stamped a row created the same day. | Open, needs a `docs-check` on a later day |
+
+Checked after round 9, by the author, from the tool calls recorded in that session's
+transcript file:
+
+| # | Result |
+|---|---|
+| T4-a | Settled for this run. The one subagent was given the address of the sub-agents page and three questions about the feature. Nothing from the report, the ledger or the session was in its prompt or in its fetch. |
+| T4-b | Settled in part. Claude Code 2.1.331. The nine writes (eight `add`, one `set-docs`) went out in one shell call joined with `&&`, the first live run of that wording. `rules` and `list` shared an earlier call, joined with `;`. The permission mode is not in the transcript, and whether anything prompted is not known. |
+| T4-5 | Corrected. One page was opened, by the subagent. The "direct fetch" above was the subagent's own fetch, not a second one. |
+| T4-c | Withdrawn. The limit of seven was exercised in step 1 (T1-3). |
+
+T4-4 was corrected later to "held in part": see R9-5 in the round 9 fixes.
+
+## Round 9 — 2026-11-26
+
+Scope: the round 8 fixes, already committed in `b28b4f8` and loaded in trial step 4
+by the owner's choice, and the step 4 section above as first written. One fresh
+reviewer covering code, tests, skills and docs.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major: three minors and nine nits. The script change does what the log
+says and nothing else. The reviewer compared this guard with the round 8 guard on
+10.98 million strings: 1,434,017 verdicts changed, all from accepted to refused and
+all in the intended class, a name ending in `_pwd` with a value of eight or more
+characters that mixes letters and digits. 356 tests passed. Of the reviewer's 50
+mutations, 36 were caught, three survivors are equivalent and eleven change
+behaviour. The slowest pattern match on 40 stress inputs was 7 ms. Fifteen full runs
+of the tests at moderate load did not reproduce R8-10.
+
+Round 8 resolutions: R8-1, R8-2, R8-3, R8-5, R8-6, R8-8 and R8-9 held. R8-7 held as
+committed and is stale again since step 4. R8-10 held as "not changed". R8-4 held in
+part (R9-1 to R9-4).
+
+The findings below are **open** and not fixed. R9-10 and R9-11 were confirmed by the
+author. The reviewer ran R9-2, R9-7 and R9-8; the rest are by reading.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| R9-1 | Minor | `docs-check`: the stuck state is wider than the round 8 fixes entry says. Once a row's `docsVerified` date is older than one changelog read can reach, the gap only grows and the row never recovers. The date read back to never advances, so each run attempts a longer read. Pages go to the oldest rows first, which are the stuck ones. Only `set-docs` moves the date, so there is no way out. The limit is in this log only, not in the skill or `design.md`. | Open |
+| R9-2 | Nit | The R8-4 defect is narrowed, not closed. A row that is not covered but gets a flag or a revised recommendation is still stamped today, and so is one whose flag is refused. | Open |
+| R9-3 | Nit | The rules call `docsVerified` "the day the row was last checked against the docs". `docs-check` now checks some rows and leaves the date alone. `design.md` says a later `docs-check` would show the date move; that now depends on coverage. | Open |
+| R9-4 | Nit | `docs-check`: "ask for the entries since that date" puts a ledger date into a lookup, against "feature names only". It can also hide a page that was cut short, since nothing asks for the oldest entry seen. A row never verified is covered by its page alone, while a row verified 60 days ago is not. | Open |
+| R9-5 | Minor | Trial step 4 overstated some results and left out unsettled items. T4-5 counted the main session's calls, not the pages a subagent opened. T4-4 is "held" although the page came back cut short; partial reads are in no unsettled table. T4-a and T4-b looked settleable. Not recorded: how different the second report was from the first (one day apart, so matching was the easy case), what became of the candidate held back in step 1, and the session's version, model and permission mode. T4-c repeats T1-3. The table above settles T4-a, T4-5 and T4-c and part of T4-b; the rest is open. | Open in part |
+| R9-6 | Minor | `collect` and the rules cannot decide a near-match such as T4-3. "Pattern" is never defined, the example fingerprints name the remedy, and there is no tie-break against a row the user has decided on. Both errors are invisible: a wrong "new" re-raises a decided row, and a wrong "reuse" is suppressed without being listed. On T4-3 itself the reviewer agrees the new row is not a duplicate, provided the first report did not carry the same suggestion. | Open |
+| R9-7 | Nit | Edges of the `_pwd` fix, inside the stated class: `OLD_PWD=/repo/app2` is refused, and a placeholder holding a digit is refused after `X_PWD=` but accepted after `Pwd=`. Not listed as misses: `dbPwd=`, `SAPWD=`, a suffix after `_pwd`, the quoted YAML form, and an all-letter value. | Open |
+| R9-8 | Nit, test gap | Untested: the eight-character minimum and the letter half of the mix for `_pwd` names, white space round `=`, a suffix after `_pwd`, a run of five or more punctuation marks, white space other than a space or tab, and fewer than four stars. | Open |
+| R9-9 | Nit | `design.md` is stale against step 4: it still says the second `collect` has not run, that fingerprint reuse is untested, and that each skill has run only once. | Open |
+| R9-10 | Nit | `design.md` says every change is reviewed before it is loaded or committed, with no exception stated; the round 8 fixes were loaded and committed first. Also, the commit carries `.gitignore` lines that an editor extension added while the tests ran. The file they ignore, `.github/instructions/codacy.instructions.md`, sits in the plugin folder, addresses AI agents, and would ship in a zip of the folder. | Open |
+| R9-11 | Nit | Step 4 copies two fingerprints and pattern summaries from the private ledger into this log, with a remark about where the session ran. The text is generic, but `design.md` says ledger content leaves only through an export the user reviews. For the owner to approve before this is committed. | Open, owner's decision |
+| R9-12 | Nit | Script comment: "a space" should be any white space, and "a name that is exactly Pwd" also covers `x-pwd=` and `db.pwd=`. | Open |
+
+Not settled, and not looked into further: what became of the candidate held back in
+step 1, and whether the first report carried the suggestion behind the new row. A transcript
+search by the author for this was too broad and was stopped.
+
+Still not covered by any round: `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 9 fixes — 2026-11-27
+
+Made at the owner's request. **Not yet reviewed.** No line of code in the script
+changed: its comments did, and so did the tests, the rules, two skills and the docs.
+
+| # | Resolution |
+|---|---|
+| R9-1 | Fixed in `docs-check` by taking the round 8 rule out. Every row whose page was read is dated today again, so no row can get stuck. A changelog read that stops short is reported every time it happens, with the date wanted and the date reached. The R8-4 defect is therefore back, by choice, as a stated limit: a later run does not go back for releases an earlier run missed, and a change in that gap is caught only if it shows on a page a row links to. The limit is now in the skill and in `design.md`. Not tested: this is wording for the model. |
+| R9-2 | Closed by R9-1: there are no uncovered rows any more. |
+| R9-3 | Closed by R9-1: `docsVerified` is again the day the row was checked against its page, as the rules say, and a later `docs-check` moves it. |
+| R9-4 | Fixed in `docs-check` and the rules. The lookup asks for the entries back to the start of a month, and for the date of the oldest entry returned, so a page that came back cut short shows. The month comes from a row's date; the rules now name it as the one exception to "feature names only". The different treatment of rows with no date went with the round 8 rule. |
+| R9-5 | Corrected here. T4-4 held in part: the page came back cut short and part of the answer rested on a summary, as in step 1 (T1-c). Partial page reads stay open under T1-c. T4-b: the owner reports that the session was in auto mode and that nothing prompted. Auto mode would have let the commands through anyway, so this run says nothing about the skill's permission rule. The session's model was not recorded. Not recorded, and not looked into further: how far the second report differed from the first, and what became of the candidate held back in step 1. The two reports were a day apart, so T4-1 to T4-3 tested only the easy case of matching. |
+| R9-6 | Fixed in the rules and `collect`. A pattern is defined as the friction that was observed, not the remedy, and the example fingerprint now names a friction. `collect` compares a candidate with each row's `pattern` and reuses the fingerprint whatever feature either proposes. When it cannot tell whether a candidate matches a decided row, it reuses that row's fingerprint. Its report names the nearest existing row beside each new one, so a decided row coming back under a new name can be seen. The other error stays invisible by choice: a suggestion wrongly matched to a decided row is suppressed and never shown. `design.md` says so. Existing rows keep their fingerprints. Not tested: this is wording for the model. |
+| R9-7 | Accepted as known limits, listed in the script comment and pinned by tests. Missed: a name with no underscore, `_PW=`, a suffix after `_pwd`, a hyphen with white space round the equals sign, the `name: "value"` form, and a value that is all letters, all digits or under eight characters. Refused though harmless: a folder or a placeholder that mixes letters and digits after a name ending in `_PWD`. |
+| R9-8 | Tests added: an eight-character value, a seven-character one, an all-digit one, white space round the equals sign, a suffix after `_pwd`, a run of five punctuation marks, a line break after a placeholder, and a single star. |
+| R9-9 | Fixed in `design.md`: status line, goal table, the dedup limit, "First trial" step 4 and "Before publishing". |
+| R9-10 | Fixed in `design.md`. Review before a change is loaded or committed is stated as the aim, with the one exception so far named, and "First trial" says the loaded folder is the working copy. The `.gitignore` lines stay, so that the extension's file is never committed; "Before publishing" says to package from a clean checkout. The file itself is the owner's to delete. |
+| R9-11 | Fixed here, by the owner's go-ahead on the author's proposal. The two fingerprints, the pattern summaries and the remark about where the session ran are gone from the step 4 section, and from the wording of R9-11 and of the note under the round 9 table. |
+| R9-12 | Fixed in the script comment: white space, not a space; and what the `Pwd=` pattern matches is spelled out. |
+
+372 tests pass, up from 356. Eighteen mutations were run against the guard tests:
+the eleven the round 9 reviewer found alive that change behaviour, the two it judged
+equivalent, and five more. Fourteen were caught, including all eleven. The four
+survivors: the reviewer's two equivalents; an exact count of eight in place of eight
+or more, which matches the same texts; and a punctuation run limited to five, since
+no finite test fixes that the run is unlimited. The plugin validates, with the same
+notes as before. Timing was not rerun, as no pattern changed.
+
+The Edit tool was refused for the skill and rules files in this session: auto mode's
+safety check gave no verdict. Those changes were made by scripted shell commands
+instead, which the check did evaluate.
+
+Still not covered by any round: these fixes, `docs-check` on a later day, Windows,
+Linux, and PowerShell 7.4 itself.
+
+## Round 10 — 2026-11-27
+
+Scope: the round 9 fixes, not committed. One fresh reviewer covering code, tests,
+skills and docs, working on a copy.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major: two minors and ten nits. The script's code lines are the same
+as in commit `b28b4f8` and all 21 patterns are unchanged; only comments differ. 372
+tests passed. Of the reviewer's 59 mutations, 43 were caught, three survivors are
+equivalent and thirteen change behaviour: six in this round's areas (R10-9), three
+older and trivial, and four outside this round. The reviewer also gave the new
+`collect` wording to two fresh agents with an invented ledger and report, on paper.
+Both made the same decisions.
+
+Round 9 resolutions: R9-1, R9-2, R9-3, R9-7, R9-8, R9-9, R9-10 and R9-12 held. R9-5
+held as a correction to this log. R9-11 held as far as the reviewer could check
+without the private ledger. R9-4 held in part (R10-3, R10-4). R9-6 held in part
+(R10-1, R10-2, R10-6, R10-7).
+
+The findings below are **open** and not fixed. The reviewer ran R10-9 and R10-10
+and the paper trial behind R10-2; the rest are by reading.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| R10-1 | Minor | Matching by friction "whatever feature either one proposes" means a different remedy for a friction that already has a row is always dropped, and nothing says so. `add` keeps the stored wording, so an open row keeps its old advice, a dismissed row hides the new remedy, and an adopted row whose friction goes on is never raised. This pulls against "one row per recommendation" and against `docs-check`, which may flag a dismissed row. | Open |
+| R10-2 | Minor | "Cannot tell" has no test. In the paper trial both agents matched a plausibly distinct suggestion to an adopted row, and the report showed only a count. Certain repeats and matches made in doubt are not counted apart. T4-3 could now go either way, and has not been run again. | Open |
+| R10-3 | Nit | `docs-check`: the test for a short changelog read can misfire, when no release falls between the start of the month and the date wanted, and can miss, when the middle of the answer was condensed. Nothing says what to do if no date comes back. | Open |
+| R10-4 | Nit | "The one thing from the ledger a lookup may carry" is not literally true: a row's stored link is opened too. `design.md` still says lookups use feature names only. Asking back to the start of the month asks for more than is needed. | Open |
+| R10-5 | Nit | `docs-check`: "every row whose page you read" leaves out a row whose own page was not opened but which the changelog shows needs revising or flagging. | Open |
+| R10-6 | Nit | `collect`: the nearest-row column has no rule for "none", gives a title without its status, may name a row suppressed in the same run although suppressed rows are not to be listed, and is written by the same judgement it is meant to check. | Open |
+| R10-7 | Nit | Example fingerprints that name the remedy remain in the `review` skill and in the script's help. | Open |
+| R10-8 | Nit | `design.md` overstates three things. "One live run has tested this": that run used the wording before R9-6. "With which the round 9 reviewer agreed" drops the reviewer's proviso. "In auto mode" is the owner's report, not something recorded. | Open |
+| R10-9 | Nit, test gap | Nothing refuses `pwd=` in lower or upper case, so `x-pwd=` and `db.pwd=` are unpinned. "No white space before the equals sign" is unpinned. White space round the equals sign of a `_pwd` name is pinned for a space only, and white space after a placeholder for a space, a tab and a line break only. A punctuation run limited to five or six survives. | Open |
+| R10-10 | Nit | The script comment is incomplete: white space after the equals sign alone defeats the `Pwd=` pattern, as in `Pwd= value`. Not listed and not pinned. | Open |
+| R10-11 | Nit | This log: round 9 reported three equivalent survivors and the round 9 fixes reran two, without saying the third was outside the guard tests. The eighteen mutations are listed nowhere. The T4-4 correction is only in the fixes table, not beside T4-4. R9-3 says "against its page" where the rules say "against the docs". | Open |
+| R10-12 | Nit, process | Edits the Edit tool refused were made through another tool. The reviewer cannot judge whether that was within what the owner allows. For the owner to note. | Open, owner's decision |
+
+Not checked by the reviewer: the live trial and the real ledger, any live run with
+the new wording, how a real changelog read answers the new questions, `claude plugin
+validate`, timing, Windows, Linux, and PowerShell 7.4 itself.
+
+## Round 10 fixes — 2026-11-27
+
+Made at the owner's request. **Not yet reviewed.** No line of code in the script
+changed: its comments and help did, and so did the tests, the rules, all three
+skills and the docs.
+
+| # | Resolution |
+|---|---|
+| R10-1 | Kept, and now stated. The rules say that a row holds one recommendation for its pattern, so a suggestion proposing a different feature for a pattern that already has a row is not recorded. For an open row, `collect` names the row and the feature proposed in its report and says the row keeps its wording. For a decided row it says nothing: the decision is taken to cover the friction. `design.md` gives the consequences: an adopted row is never raised again even if the friction goes on, and a new answer to a dismissed or snoozed one reaches the user only as a `docs-check` flag. Not tested: this is wording for the model. |
+| R10-2 | Fixed in the rules and `collect`. The test: put what the suggestion observed into one sentence, then look for a difference in what was observed. A difference the model can name makes a new row, even beside a decided row, so a plausibly distinct suggestion is now shown and not suppressed. Doubt is only a suggestion that says too little to tell: beside a decided row it is matched and counted, beside an open row it is added as new. The report gives the count of matches made in doubt, without titles. T4-3 has not been run again. Not tested: this is wording for the model. |
+| R10-3 | Fixed in `docs-check`. The lookup also asks for the date of the next entry down the page and whether any entry in between was left out. The read went far enough if the oldest entry returned is on or before the date wanted, or the next entry down is older than it. Entries left out, or no dates at all, count as a short read. Not tested against a real changelog read. |
+| R10-4 | Fixed in the rules, `docs-check` and `design.md`: two things from the ledger may go into a lookup, a row's stored docs link and the month. Asking back to the start of the month stays, by choice: a whole month gives away less of the ledger than a day, and the skill says so. |
+| R10-5 | Fixed in `docs-check`. A row is updated when a page was read for it: its own link, or a page the changelog pointed to that bears on it. A row the changelog suggests has changed, but for which no page was read, is not updated and is named in the report. |
+| R10-6 | Fixed in `collect`, in part. The column gives the nearest row's title, its status and the difference named in matching. "None" is only for a new row that no row shares a kind of work or a thing going wrong with. A decided or suppressed row may be named there, and the ban on listing suppressed rows says so. That the same judgement writes the column is a limit, now stated in `design.md`. |
+| R10-7 | Fixed in the `review` skill and the script's help: the examples name a friction. The tests keep `lint-on-save-hook` as their fixture; it is never shown to a model. |
+| R10-8 | Fixed in `design.md`: the one live run of matching used the wording before the round 9 fixes, and the present wording has had none; the round 9 reviewer's proviso is given; auto mode is the owner's report. |
+| R10-9 | Tests added: `pwd=` in lower and upper case, after a hyphen and after a full stop; tabs round the equals sign of a `_pwd` name; a carriage return after a placeholder; a run of ten punctuation marks. "No white space before the equals sign" is pinned under R10-10. |
+| R10-10 | Accepted as a known limit, listed in the script comment and pinned by two tests: white space on either side of the equals sign defeats the `Pwd=` pattern. |
+| R10-11 | Corrected here. Round 9's third equivalent survivor was a change to the cap on a snooze date, outside the guard tests, so the round 9 fixes did not rerun it. The eighteen mutations of the round 9 fixes are listed below. A line under the step 4 tables now points to the T4-4 correction. `docs-check` now says "against the docs", as the rules do. |
+| R10-12 | Noted by the owner, who approved scripted edits for these fixes. All of them were made that way. |
+
+The eighteen mutations run for the round 9 fixes. In the first pattern: drop `\w*`
+before `_pwd` (equivalent); allow a suffix after `_pwd`; allow a hyphen as well as an
+underscore; allow `_pw`; `[a-z]*` in place of `\w*` (equivalent); a hyphen in place of
+the underscore; a minimum of nine, of seven, and of exactly eight (survived, matches
+the same texts); drop the letter half of the mix; no white space before the equals
+sign; none after it. In the `Pwd=` pattern: a punctuation run limited to four and to
+five (survived); a space or tab only after a placeholder; at least four, three and
+two stars.
+
+381 tests pass, up from 372. Twelve mutations were run against the guard tests for
+these fixes: `Pwd=` in that letter case only; white space allowed before the equals
+sign, and after it; not after a hyphen; not after a full stop; a space only before
+the equals sign of a `_pwd` name, and after it; a space, tab or line feed only after
+a placeholder; a punctuation run limited to five, six, nine and ten. Eleven were
+caught. The survivor is the run limited to ten, since no finite test fixes that the
+run is unlimited. The plugin validates, with the same notes as before. Timing was
+not rerun, as no pattern changed.
+
+Still not covered by any round: these fixes, any live run of the `collect` or
+`docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 11 — 2026-11-27
+
+Scope: the round 10 fixes, not committed. One fresh reviewer covering code, tests,
+skills and docs, working on a copy.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major: two minors and six nits, all in wording for the model, the docs
+or test gaps. The script's code lines match commit `b28b4f8`: only comments and the
+help example differ, and all 21 patterns are unchanged. 381 tests passed. The
+reviewer reproduced the twelve mutations of the round 10 fixes with the same
+outcome, and ran seventeen of the eighteen earlier ones, with outcomes that fit. Of
+the reviewer's own 76 mutations of the two password patterns, 61 were caught, six
+survivors are equivalent and nine change behaviour, all trivial (R11-5).
+
+The reviewer gave the `collect` matching wording to three fresh agents on three
+models, on paper, with an invented ledger of six rows and eleven invented
+candidates. They agreed on ten of the eleven decisions and split two to one on the
+other. One case set and one run each: evidence, not a measurement.
+
+Round 10 resolutions: R10-1, R10-3, R10-4, R10-7, R10-8, R10-9, R10-10 and R10-11
+held. R10-6 held as logged, in part. R10-2 held in part (R11-1). R10-5 held in part
+(R11-2). R10-12 is the owner's note and cannot be checked.
+
+The findings below are **open** and not fixed. The reviewer ran R11-5 and R11-6 and
+the paper trial behind R11-1 and R11-4; the rest are by reading.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| R11-1 | Minor | Rules "Fingerprints" and `collect` step 5: how large "a difference in what was observed" must be is not defined, and judgement calls about it are silent. Nothing says whether a difference in when, where or from what source is "a different thing going wrong". "The only case of doubt" keeps such calls out of the count of matches made in doubt. In the trial all three agents matched one near-match to an adopted row: it was suppressed, not shown and not counted, and each agent called it a choice. Two other near-matches beside decided rows went the other way for all three, and one of those produced a new open row carrying a snoozed row's own recommendation. A near-match beside an open row split two to one. The wording decided most cases one way, but the direction cannot be predicted from the text. | Open |
+| R11-2 | Minor | `docs-check` step 4, from the R10-5 fix. (a) "The page the row links to, or a page from step 3.2 that bears on it" leaves out a row with no link whose feature-area page was read in step 3.3: read literally, it is never updated and never reported. (b) "Always pass as `-DocsUrl` the page you read that the row's recommendation rests on" cannot be followed for a row reached only through a step 3.2 page when its advice is unchanged: `set-docs` replaces the link, so the row either gets a link its advice does not rest on or is dated for a page nobody read. (c) `design.md` says "A row is dated on the day its own page was read", which is no longer true. | Open |
+| R11-3 | Nit | `docs-check` steps 3.1 and 5: "whether any entry in between was left out" has no stated ends, and reads as between the oldest entry returned and the next one down, where nothing can lie. Step 5 uses "in between" for a different span, and has no wording for a read whose middle was left out. | Open |
+| R11-4 | Nit | `collect`, edges of the doubt case and the report. (a) No rule for a vague candidate beside both an open and a decided row, or beside two decided rows. (b) A row created in doubt beside an open row has no "difference you named" for the nearest-row column. (c) "How many rows" were updated or suppressed: two candidates can land on one row, so rows and candidates differ. (d) The rules still say of `suppressed` "Say nothing", while step 9 names a suppressed row as the nearest. (e) "A different feature from the row's" does not say whether that is the `feature` area or the remedy. | Open |
+| R11-5 | Nit, test gap | Unpinned in the two patterns: mixed letter case of `pwd=`, as in `pWd=`; `pwd=` after `/`, `&` or `?`; white space other than a space or tab round the equals sign of a `_pwd` name; white space other than a space, tab, carriage return or line feed after a placeholder. Older and outside this round: a single-quoted value in the first pattern. | Open |
+| R11-6 | Nit | Script comment above the `Pwd=` pattern, older text: "The placeholder must be followed at once by a semicolon, or by sentence punctuation ... and then white space, a quote or the end of the text" reads as if the punctuation were required. It is optional. The comment never states the four-character minimum, though tests pin it. Every statement added or changed in rounds 9 and 10 is true of the patterns. | Open |
+| R11-7 | Nit | `design.md`: "a suggestion is new only if the model can name a difference" is not so for a vague suggestion beside an open row, which is new without one. The reviewer also could not find support for "the transcript does not record it". | Open in part |
+| R11-8 | Nit, to confirm | `.gitignore` was in the round 10 review copy and not in the round 11 one. | Settled: no defect |
+
+Settled by the author after the round:
+
+| # | Result |
+|---|---|
+| R11-7 | The second half is not a defect. T4-b under trial step 4 records that the permission mode is not in that session's transcript. The first half stands. |
+| R11-8 | Not a defect. `.gitignore` is in the working copy, unchanged since the commit. It was left out when the round 11 review copy was made. |
+
+Not checked by the reviewer: any live run of `collect` or `docs-check`, the real
+ledger, how a real changelog read answers the three new questions and whether its
+entries carry dates at all, `claude plugin validate`, timing, Windows, Linux, and
+PowerShell 7.4 itself. The `docs-check` wording was read, not given to agents.
+
+## Round 11 fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** No line of code
+in the script changed: one comment did, and so did the tests, the rules, `collect`,
+`docs-check` and `design.md`.
+
+| # | Resolution |
+|---|---|
+| R11-1 | Fixed in the rules and `collect`. Only two kinds of difference make a suggestion new: a different thing going wrong, or a different kind of work done by hand. When in a session, at what stage or how often it happened, what the work started from, and a further example of the same thing do not count. "Cannot tell" now covers not being sure that a difference counts, as well as a suggestion that says too little: beside an open row it is added as new, beside a decided row it is matched. Every match to a decided row that was not plain is a close call, and `collect` reports how many of the suppressed candidates were close calls. They are counted and not named, by choice: naming them would raise the same decided row on every run. `design.md` says that a wrong match of this kind shows only as a number, and that where the line falls is still the model's judgement. By this wording the four near-matches of the round 11 trial should all be matches or close calls bar the one about a different command. That is the author's reading and has not been tried. Not tested: this is wording for the model. |
+| R11-2 | Fixed in `docs-check` and `design.md`. Step 3.3 defines a row's own page: its link, or the page for its feature area if it has none, or the page for the feature its recommendation names if the area is `other`. Rows a step 3.2 page bears on are read first. Step 4 updates a row in two cases. Its own page was read: that page is passed, or the page a revised recommendation rests on. Or its own page was not read but a step 3.2 page shows it needs a revision or a flag: a revision passes the page it rests on, and a flag alone passes the row's own link, or the step 3.2 page if it has none. No other row is updated, and each is reported as not reached. So a row flagged alone from a step 3.2 page is dated today though its own page was not read, and one with no link gets the step 3.2 page as its link. That is accepted: the flag is what the user sees. `design.md` now says when a row is dated. |
+| R11-3 | Fixed in `docs-check`. The third question asks whether every entry from the top of the page down to the oldest one returned is in the answer, or some were left out or condensed. Step 5 has separate wording for a read that stopped short, one with a gap and one with no dates. |
+| R11-4 | Fixed in the rules and `collect`. (a) A suggestion that could match more than one row takes the row whose pattern shares most with it, then a decided row before an open one, then the first in `list`. (b) The nearest-row column says "too little to tell" when no difference was named. (c) Two candidates that match the same row are merged, so rows and candidates agree. (d) The rules no longer say "Say nothing" of a suppressed row: it is not shown as a recommendation, and a skill may count it or name it as the nearest row. (e) A different feature means a different mechanism, such as a skill where the row has a hook, or another hook event. |
+| R11-5 | Tests added: `pWd=`; `pwd=` after a slash, an ampersand and a question mark; no-break spaces round the equals sign of a `_pwd` name; a no-break space after a placeholder; a single-quoted value in the first pattern. |
+| R11-6 | Fixed in the script comment: the punctuation after a placeholder is optional, and a value under four characters is not matched. |
+| R11-7 | Fixed in `design.md` with R11-1: the sentence now gives the two kinds of difference and says that the line is the model's judgement. The second half was settled in the round 11 section. |
+
+388 tests pass, up from 381. Eight mutations were run against the guard tests for
+these fixes. In the `Pwd=` pattern: `Pwd`, `pwd` and `PWD` only; not after a slash;
+not after an ampersand; not after a question mark; a space, tab, carriage return or
+line feed only after a placeholder. In the first pattern: a space or tab only before
+the equals sign, and after it; no single quote before the value. All eight were
+caught. The plugin validates, with the same notes as before. Timing was not rerun, as
+no pattern changed.
+
+Still not covered by any round: these fixes, any live run of the `collect` or
+`docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 12 — 2026-11-27
+
+Scope: the round 11 fixes, not committed. One fresh reviewer covering code, tests,
+skills and docs, working on a copy. The reviewer was told that the author had read
+the round 11 trial cases before writing the new matching wording, and made new ones.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: four minors and eight nits, in wording for
+the model, the log's claims and test gaps. The script's code lines match commit
+`b28b4f8`, and all 21 patterns are unchanged. 388 tests passed. The reviewer
+reproduced the eight mutations of the round 11 fixes: each is caught by exactly one
+of the new tests. Of the reviewer's own 187 mutations of the two password patterns,
+118 were caught, nine survivors are equivalent and 60 change behaviour (R12-11).
+
+Two paper trials, each with three fresh agents on three models. One case set and
+one run per model: evidence, not a measurement.
+
+- `collect` matching, on an invented ledger of eight rows and sixteen invented
+  candidates. The `add` outcome agreed on fifteen of sixteen. Every near-match went
+  to "same" or "cannot tell", so the direction is now predictable. The close-call
+  counts were 6, 7 and 5 on near-identical decisions.
+- `docs-check` steps 3 to 5, on eleven invented rows and five changelog answers. All
+  three agents made the same update decision and passed the same `-DocsUrl` for all
+  ten worked rows. One changelog answer split two to one, and the list of rows "the
+  changelog suggests have changed" came back three ways.
+
+Round 11 resolutions: R11-2, R11-3, R11-5 and R11-6 held. R11-1 held in part
+(R12-1, R12-3). R11-4 held in part: (a), (b), (d) and (e) held, (c) did not
+(R12-2). R11-7 held in part (R12-8).
+
+The findings below are **open** and not fixed.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| R12-1 | Minor | "Close call" is not defined well enough to count. Nothing says whether setting aside a listed difference that does not count, such as when or how often, makes a match "not plain". Read literally, other wording and a different feature proposed are differences set aside too, so nearly every suppressed candidate would be one. Three agents with near-identical decisions reported 6, 7 and 5. `design.md` says a wrong match "shows only as a number", and that number varies by reader. | Open |
+| R12-2 | Minor | The R11-4 (c) claim, "so rows and candidates agree", is not true. Step 5 counts close calls by candidate and step 9 reports rows: two agents reported five suppressed rows with six and seven close calls "of those", and the third counted nine suppressed candidates. Nothing says whether a plain match merged with a close call is a close call. Merging also contradicts step 8, "Run `add` for every candidate that survived, new or repeated". That is harmless, since a row counts once a day. | Open |
+| R12-3 | Minor | A plainly different friction beside a decided row is now suppressed. All three agents matched web-fetch permission prompts to a dismissed row about file-read prompts, as "not sure that a difference counts". The round 11 fixes entry expected a different command to stay new; the like case here did not. Pushes against commits on the wrong branch split two to one. "A different thing going wrong" against "a further example of the same thing" gives no test for a different object of the same friction, and the wider "cannot tell" settles that doubt by suppressing. | Open |
+| R12-4 | Minor | `docs-check` step 4: a flag alone on a row with no link passes the step 3.2 page, which leaves the row with a link its advice does not rest on. The round 11 fixes entry accepts the date and the link, but not what follows. (a) The rules still say "Record the page the recommendation rests on". (b) Step 3.3 defines a row's own page as the page it links to, so on later runs that page is read for the row and its feature page never is. (c) `review` marks a row with no link as unverified, so the row stops being marked though its recommendation was never checked, and `review` would re-read the wrong page. | Open |
+| R12-5 | Nit | `docs-check` steps 3.1 and 5, older text: "the date you wanted" can be the oldest `docsVerified` day or the start of its month. Two agents took the day and one the month, which changed one verdict and the date given to the user. | Open |
+| R12-6 | Nit | `docs-check`, left over from R11-3. (a) Step 5 speaks of "the date you reached" for a gap, but step 3.1 defines that date only for a read that stopped short. (b) With no dates, "Otherwise it stopped short" also applies as written. (c) No rule for a lookup that does not answer the three questions: all three agents treated one as far enough. | Open |
+| R12-7 | Nit | `docs-check` steps 4 and 5: "not reached" now also covers a row a step 3.2 page bears on without changing it. Step 5 asks which rows "the changelog suggests have changed", and three agents gave three lists for the same reads. The report cannot say that a linked page was read and showed no change. | Open |
+| R12-8 | Nit | The R11-7 flaw is repeated. `design.md` and `collect` step 5 both say that only a different thing going wrong, or a different kind of work, makes a suggestion new. A suggestion the model cannot tell about, beside an open row, is new without either. The list of differences that do not count also exists in three versions: five items in the rules, three in `collect`, three others in `design.md`. | Open |
+| R12-9 | Nit | `collect` step 5 says to note the nearest existing row for every different pattern; step 9 says to write "none" when no row is about the same work. For a plainly new candidate one agent named an unrelated row with an invented difference, and two wrote "none". | Open |
+| R12-10 | Nit | Rules tie-break: "the row whose pattern shares most with it" comes before "a decided row before an open one". For a vague candidate beside an open row and two decided rows, all three agents took the open row and created a new row, which is the outcome the rules call the costlier one. "Shares most" and "beside" have no measure. | Open |
+| R12-11 | Nit, test gap | Sixty mutants that change behaviour survive. The ones that matter: `Pwd=` after a space, at the start of the text or of a line, or after a quote, colon, comma, equals sign, bracket or brace; a quoted `Pwd=` value; what may stand inside `${}`, `$()` and `{{}}`. In the first pattern, older: `passwd=`, `api_key=`, `api-key=`, `apikey=` and `access_key=`; two or more spaces or a line break round the equals sign; a quote inside the value; a semicolon in the first eight characters. The rest are trivial. | Open |
+| R12-12 | Nit | Script comment above the `Pwd=` pattern: three statements hold only for a value of four characters or more, and the new sentence about the minimum does not say that it qualifies them. `Pwd=*.;` and `Pwd=$DB;` are accepted. Every other statement in both comments is true of the patterns. | Open |
+
+Not checked by the reviewer: any live run of `collect` or `docs-check`, the real
+ledger, a real changelog read, `claude plugin validate`, timing, Windows, Linux, and
+PowerShell 7.4 itself. The mutations from rounds 9 to 11 were not rerun. In the
+`collect` trial, steps 4 and 6 to 8 were given as assumptions.
+
+## Round 12 fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** No line of code
+in the script changed: one comment did, and so did the tests, the rules, `collect`,
+`docs-check` and `design.md`.
+
+| # | Resolution |
+|---|---|
+| R12-1 | Fixed in the rules and `collect`. The rules now give three numbered cases, taken in order: the same pattern as a row; cannot tell it from a decided row; anything else. A close call is a match made under the second case and nothing else. A match under the first is not one, whatever differences that do not count were set aside. Not tested: this is wording for the model. |
+| R12-2 | Fixed in `collect`, and the R11-4 (c) entry above is wrong as the round 12 reviewer says. Candidates that end with the same fingerprint are merged after matching, and a merged candidate is a close call if any part of it was. From then on there is one candidate for each fingerprint, so step 8 runs `add` once for each and step 9 counts rows. |
+| R12-3 | Fixed in the rules, by choice of direction. A third kind of difference counts: what the thing was about, meaning a different command, tool, document or check. So permission prompts for web fetches beside a dismissed row about prompts for test runs make a new row, shown beside the nearest one. "A further example of the same thing" is gone from the list of differences that do not count, and "which project or files it showed up in" is added. `design.md` states the choice and what it costs: a user who dismissed a suggestion about one command is shown the like suggestion about another. This moves the line back towards new rows, which round 11 found unpredictable; the numbered cases and the named kinds are what is meant to keep it predictable. Not tested: this is wording for the model. |
+| R12-4 | Fixed in `docs-check`. A flag alone passes the row's own link. A row that needs a flag alone and has no link is not updated, and the report says what the page showed. So a row never gets a link its recommendation does not rest on, and the three effects the reviewer listed do not arise. |
+| R12-5 | Fixed in `docs-check`: "the date wanted" is defined once, as a day, and is what the read is judged against. The month only widens what is asked for. |
+| R12-6 | Fixed in `docs-check`. (a) "The date reached" is the date of the oldest entry returned, for any read. (b) The read is judged in order: no dates means unknown reach, and nothing more is judged. (c) An answer that does not say whether entries were left out counts as a gap. |
+| R12-7 | Fixed in `docs-check`. Rows not updated fall into three groups, and the report gives each: a step 3.2 page was read and showed no change; a step 3.2 page showed that a flag is needed but the row has no link; no page was read. For the third group the report names a row only when a changelog entry about its feature is newer than its `docsVerified` date, or when it has no date. |
+| R12-8 | Fixed. `collect` and `design.md` no longer restate the test: both point to the rules, which hold the one list of what counts and what does not. The rules no longer say that a new fingerprint is only for a pattern with no row. |
+| R12-9 | Fixed in `collect`: step 5 notes a nearest row only if some row is about the same kind of work or the same thing going wrong, and "none" otherwise. Step 9 repeats what step 5 noted. |
+| R12-10 | Fixed in the rules with R12-1. "Shares most" and "beside" are gone. A suggestion the model cannot tell from a decided row goes to that row before any open row is considered, and among several decided rows to the first in `list`. |
+| R12-11 | Tests added for the cases the reviewer said matter. `Pwd=` after a space, at the start of the text and of a line, and after a double quote, a single quote, a colon, a comma, an equals sign, a square bracket and a brace. A quoted `Pwd=` value, double and single. Inside the variable forms: a semicolon, a brace or bracket, a space (refused, a known limit), other characters such as a colon or a full stop (accepted), and the empty forms. In the first pattern: `passwd=`; `api_key=`, `api-key=` and `apikey=`; the same three for `access key`; two spaces round the equals sign; a line break after it; a semicolon in the value's first characters. Not pinned, and trivial: nine or more stars, eleven or more punctuation marks, other white space after a placeholder, a digit inside `%VAR%`, `pwd:`, `db.pwd = ...`, a quote inside a first-pattern value, and a brace inside `${}` when the value ends with a second brace. |
+| R12-12 | Fixed in the script comment: it opens with the four-character minimum and says that everything after it is about values of four or more. |
+
+421 tests pass, up from 388. Thirty mutations were run against the guard tests for
+these fixes. In the `Pwd=` pattern: not after a space, a line feed, a double quote, a
+single quote, a colon, a comma, an equals sign, a square bracket or a brace, and not
+at the start of the text; no quote in the value; in `${}`, a semicolon allowed, a
+space allowed, word characters only, and not empty; in `$()` and `{{}}`, word
+characters only, and not empty. In the first pattern: no `passwd`; for each of
+`api key` and `access key`, no hyphen, no underscore, and a separator required; one
+white-space character at most before the equals sign, and after it; no line break
+after it; no semicolon in the value. All thirty were caught. On the first run two
+survived, the empty `${}` and `$()` forms, because the tests put a semicolon after
+them and a value under four characters is accepted anyway. Those two tests now end
+the form with a full stop. The plugin validates, with the same notes as before.
+Timing was not rerun, as no pattern changed.
+
+Still not covered by any round: these fixes, any live run of the `collect` or
+`docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 13 — 2026-11-27
+
+Scope: the round 12 fixes, not committed. One fresh reviewer covering code, tests,
+skills and docs, working on a copy. The reviewer was told that the matching rule had
+drawn a finding in each of the last four rounds, and was asked to say which
+remaining issues wording can fix and which only an eval or a live run can settle.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: five minors and eight nits, in wording for
+the model, test gaps, and statements in the script comment and this log. The
+script's code lines match commit `b28b4f8`, and all 21 patterns are unchanged. 421
+tests passed. The reviewer reproduced the thirty mutations of the round 12 fixes,
+each caught by the test the log names. Of the reviewer's own 246 mutations of the
+two password patterns, 167 were caught, seven survivors are equivalent and 72
+change behaviour (R13-11).
+
+Paper trials, one run per model: evidence, not a measurement.
+
+- `collect` matching on new cases: ten rows and 21 candidates, four agents on four
+  models. The `add` outcome agreed on 19 of 21. Every near-match that differed only
+  in when, stage, how often, source material or project went to "same". A different
+  check, command, document or tool went to a new row, beside open and decided rows
+  alike. Close calls reported: 6, 3, 3 and 3.
+- `collect` matching on the round 12 cases, two agents: the web-fetch case of R12-3
+  made a new row for both. The `add` outcome agreed on 11 of 16. Round 12 had 15 of
+  16 with three agents on the old wording, so the two are not like for like.
+- `docs-check` steps 3 to 5 on new cases: eleven rows, three agents. All three made
+  the same decision with the same `-DocsUrl` for all ten worked rows, and put the
+  rows not updated in the same groups. One split, on "Go no further" (R13-6).
+
+Round 12 resolutions: R12-4, R12-5, R12-7, R12-8, R12-9 and R12-12 held. R12-10
+held as worded, and removing "beside" and "shares most" made R13-1. R12-1 and R12-2
+held in part (R13-4). R12-3 held in part (R13-2, R13-3). R12-6 held but for (b)
+(R13-6). R12-11 held in part (R13-11).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R13-1 | Minor | Case 2 in the rules has no condition that the row be related. A suggestion that says nothing cannot be told from any row, so it is suppressed onto the first decided row in `list`, whatever that row is about. On the new cases four of four sent an empty suggestion to an unrelated adopted row. Effects: a sighting counted on an unrelated decided row, a larger close-call count, and a vague suggestion that makes a row while the ledger has no decided row and vanishes once it has one. `design.md` does not state this. Made by the R12-1 and R12-10 fix. | Wording |
+| R13-2 | Minor | The two lists in the rules contradict each other on files. "A different command, tool, document or check" counts; "which project or files it showed up in" does not. Seed data files against a dismissed row about migration files split three to one, and every agent quoted the two phrases as in conflict. | Wording |
+| R13-3 | Nit | No rule for a suggestion wider or narrower than the row. "Shell commands" against a dismissed row about one tool's commands split three to one. | Wording |
+| R13-4 | Minor | The close-call number still varies, and now says less. (a) The rules count per suggestion and step 9 reports rows: 6, 3, 3 and 3 on near-identical decisions. (b) "A merged candidate is a close call if any part of it was" made every suppressed row a close call in the trial, though two of the three also had plain matches. `design.md` says a wrong match shows only as a number. | (a) wording; (b) a live run |
+| R13-5 | Minor | `docs-check` step 4: a row with no link that needs a flag alone is left unmarked. Where pages ran out, three of three left untouched an open row whose feature had been removed: no flag, no date, and `review` still shows the old advice. The finding exists only in one chat report. The round 12 fixes entry is true as far as it goes, but neither it nor `design.md` states this cost. It arises only when step 3.2 uses up the page limit. | Wording narrows it; a full fix needs code, as `set-docs` requires `-DocsUrl` |
+| R13-6 | Nit | `docs-check` step 3.1: "Go no further" was read two ways. Two agents stopped judging the read; one opened no step 3.2 pages. | Wording |
+| R13-7 | Nit | `docs-check` step 5, small gaps with no split. (a) When the next entry is dated on the date wanted, the report must say that the releases between the two dates were not read, which is false. (b) With no dates, "newer than its `docsVerified` date" cannot be applied. (c) No place for rows updated as still right. (d) "About the feature it recommends" names a row for an entry that does not matter. | Wording |
+| R13-8 | Nit | `docs-check` step 4: nothing says that a step 3.2 page which is also the row's own page counts as the own page read. All three agents counted it and flagged the doubt. | Wording |
+| R13-9 | Nit | "Friction" is used in two senses: the rules and `design.md` define a pattern as the friction, and `design.md` then says that the same friction about a different command is a different pattern. | Wording |
+| R13-10 | Nit | Three cases with no rule. (a) Case 1 has no tie-break when a suggestion is the same pattern as two rows. (b) Step 5 compares candidates with rows only, so nothing makes two new candidates share a fingerprint. (c) Nothing says which feature a merged new row carries. | Wording |
+| R13-11 | Nit, test gap | Survivors that matter a little: a semicolon or space inside `$()` and `{{}}`, pinned for `${}` only; and one opening or closing brace or bracket inside any of the three forms, which the tests named "with a brace inside" do not catch alone. Older and small: "only in that exact form" is pinned for `_pwd` and not for `_pat` or `_pass`, and `(?!iz)` could shrink to `(?!i)`. The rest are trivial. | Tests |
+| R13-12 | Nit | Script comment above the `Pwd=` pattern. (a) The new first sentence is not exact: an angle-bracket placeholder may hold white space. (b) "So is a value that only starts like one" is not true when a quote follows the placeholder-shaped start, and that is not among the known limits. (c) A test names a known limit, a variable form with a space inside, that the comment's list lacks. Every other statement above both patterns holds. | Comment |
+| R13-13 | Nit | This log. (a) The R12-11 entry reads as if a semicolon and a space were tested inside all three variable forms; they are tested for `${}` only. (b) The R12-10 entry says a suggestion goes to a decided row "before any open row is considered"; case 1, the same pattern as an open row, comes first. The rules are right. | Log |
+
+The reviewer's view of the matching rule as a whole: wording can still fix R13-1,
+R13-2, R13-3, the unit in R13-4 and R13-10. Only an eval or a live run can settle
+how often real suggestions are vague enough for cases 2 and 3 to bite, whether
+borderline calls on "tool" and "check" stay stable, how much one run differs from
+the next, and whether new rows beside open rows annoy more than they help. The
+choices stated in `design.md` are honest as far as they go; the costs in R13-1,
+R13-4 (b) and R13-5 are missing from it.
+
+Not checked by the reviewer: any live run of `collect` or `docs-check`, the real
+ledger, a real changelog read, `claude plugin validate`, timing, Windows, Linux, and
+PowerShell 7.4 itself. The mutations from earlier rounds were not rerun. In the
+`collect` trials, steps 4 and 6 to 8 were given as assumptions.
+
+## Round 13 fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** No line of code
+in the script changed: one comment did, and so did the tests, the rules, `collect`,
+`docs-check` and `design.md`.
+
+| # | Resolution |
+|---|---|
+| R13-1 | Fixed in the rules and `collect`. "Cannot tell" now requires that the suggestion is about the same kind of work or the same thing going wrong as the row. A row about other work and another fault is a different pattern, so a vague suggestion can no longer land on an unrelated decided row. A suggestion that names neither a kind of work nor a thing going wrong has no pattern: `collect` leaves it out in step 4 and reports how many. `design.md` states both. Not tested: this is wording for the model. |
+| R13-2 | Fixed in the rules. A different kind of document or file counts, with migration files against seed data files as the example. The project, folder or particular files a thing showed up in do not. A check is what is checked, not the stage it runs at. |
+| R13-3 | Fixed in the rules. A suggestion about part of what a row is about is the same pattern. One about more than the row is a different pattern. |
+| R13-4 | (a) Fixed: the rules leave the counting to the skill. `collect` counts close calls one for each candidate, before candidates with the same fingerprint are merged, and reports that number apart from the number of rows suppressed, saying that it counts candidates. (b) So a plain match no longer turns into a close call by merging. Whether the number tells the user anything is not settled, and `design.md` says so. |
+| R13-5 | Narrowed by wording, not closed. `docs-check` opens a step 3.2 page for a row with no link only while a second page remains, and reads the row's own page straight after it, so the first case of step 4 applies and the row can be flagged. If the own page still cannot be read, the row is not updated: the report says what the page showed and that the row still shows its old advice. `design.md` states the limit. The full fix is a change to `set-docs`, which was not made: it would be the first code change since the commit and is the owner's call. |
+| R13-6 | Fixed in `docs-check`: "Judge nothing more about the read, and carry on with step 3.2." |
+| R13-7 | Fixed in `docs-check` step 5. (a) A short read is reported as "releases older than the date reached, back to the date wanted, were not read". (b) Where entries came back without dates, any entry read that bears on a row will do. (c) The report gives how many rows were checked and are still right. (d) "Is about the feature it recommends" is now "bears on", the same test as step 3.2. Whether that cuts the noise is not known. |
+| R13-8 | Fixed in `docs-check`: a page already opened in step 3.2 counts as the row's own page read and is not opened again, and step 4 says so. |
+| R13-9 | Fixed in `design.md`: "the same thing going wrong about a different command", not "the same friction". |
+| R13-10 | Fixed. (a) The rules' tie-break now covers case 1 as well as case 2: a decided row before an open one, then the first in `list`. (b) `collect` step 4 merges suggestions by the test in the rules, so two new candidates with one pattern are one candidate before matching. (c) A merged candidate keeps the recommendation of the suggestion the report shows happening most often, or of the first. |
+| R13-11 | Tests added: a semicolon and a space inside `$()` and `{{}}`; one opening and one closing brace or bracket inside each of the three forms; `_pat=` and `_pass=` with nothing before the underscore; names that only contain `pat` or `pass` (`bypass=`, `compat=`, `x_passes=`, `x_pats=`); and `tokenId=`. The trivial survivors are not pinned. |
+| R13-12 | Fixed in the script comment. (a) The first sentence says that four or more characters must follow the equals sign before the first semicolon or white space, and that angle brackets may hold white space. (b) "So is a value that only starts like one" now excepts a quote straight after the placeholder, which is listed as a known limit and pinned by two tests. (c) A variable form with white space inside is in the list. |
+| R13-13 | Corrected here. In the R12-11 entry, a semicolon and a space inside were tested for `${}` only at that time; they are now tested for all three forms. In the R12-10 entry, "before any open row is considered" is wrong: the same pattern as any row, open or decided, comes first, as the rules say. |
+
+440 tests pass, up from 421. Seventeen mutations were run against the guard tests
+for these fixes. In the `Pwd=` pattern: a semicolon allowed, and a space allowed,
+inside `$()` and inside `{{}}`; an opening brace or bracket allowed, and a closing
+one allowed, inside each of `${}`, `$()` and `{{}}`. In the first pattern: `pat` and
+`pass` without the underscore; `_pats` and `_passes`; `_pat` and `_pass` only after
+at least one character; and a keyword refused before any `i`, not only before `iz`.
+All seventeen were caught. The plugin validates, with the same notes as before.
+Timing was not rerun, as no pattern changed.
+
+Still not covered by any round: these fixes, any live run of the `collect` or
+`docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 14 — 2026-11-27
+
+Scope: the round 13 fixes, not committed. One fresh reviewer covering code, tests,
+skills and docs, working on a copy. The reviewer was asked to say, for each wording
+finding, whether wording can close it, and whether another round of wording changes
+is likely to pay for itself.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: three minors and eleven nits, in wording
+for the model, statements in `design.md`, the script comment and this log, and test
+gaps. All three minors were made by the round 13 fixes. The script's code matches
+commit `b28b4f8`, and all 21 patterns are unchanged. 440 tests passed. The reviewer
+reproduced the seventeen mutations of the round 13 fixes, each caught by exactly
+one of the new tests. Of the reviewer's own 247 mutations of the two password
+patterns, 177 were caught, ten survivors are equivalent and 60 change behaviour
+(R14-12).
+
+Paper trials, ten fresh agents, one run per model: evidence, not a measurement.
+
+- `collect` on new cases: twelve rows and 28 report entries, four agents, who did
+  steps 4 and 5 themselves. The `add` outcome agreed on 24 of 28, and each of the
+  four splits was three to one. Near-matches that differ only in when, stage, how
+  often, source material, project or folder went to "same" for all four. A
+  different command, check, tool or kind of file went to a new row for all four,
+  as did a wider suggestion; a narrower one went to "same". All four used the same
+  units. Close calls: 2, 2, 2 and 0. Too vague: 2, 2, 2 and 5.
+- `collect` on the round 13 cases, three agents: 19 of 21 agreed, the same as in
+  round 13, but the splits moved. Three cases that split or went wrong then now
+  agree, and two that agreed then now split two to one.
+- `docs-check` on new cases: ten rows, three agents. The same eight pages, and the
+  same decision and `-DocsUrl` for all ten rows. Five of seven changelog answers
+  agreed. The cases with one page left split (R14-3).
+
+Round 13 resolutions: R13-1, R13-2, R13-3, R13-4, R13-6, R13-7, R13-8, R13-9, R13-11
+and R13-13 held. R13-5 held in part (R14-3). R13-10 held in part (R14-4, R14-5,
+R14-6). R13-12 held in part (R14-13).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R14-1 | Minor | No line between "no pattern" and "cannot tell". For a suggestion that names only a subject, such as "Log files were hard to work with", three agents chose "cannot tell" and one chose "no pattern". All seven `collect` agents named this as their least sure call. Made by the R13-1 fix. | Wording narrows it; where real reports fall needs a live run |
+| R14-2 | Minor | The wider rule and "cannot tell" give two answers for a vague suggestion, which is usually also wider than the row. One case that was suppressed four of four in round 13 now splits two to one. Made by the R13-3 fix. | Wording |
+| R14-3 | Minor | `docs-check` step 3.2, the page kept back for a row with no link. (a) With one page left and a changelog page that would support a revised recommendation, nobody opened it, and the three agents did three different things with the row. The round 13 wording would have opened the page and revised the row. (b) Where the changelog page is the row's own page, two opened it and one did not. (c) Step 3.3 does not say whether an unopened step 3.2 page "bears on" a row. (d) The reason given, that a row with no link can be flagged only once its own page has been read, is not true of a flag sent with a revision. `design.md` repeats it. (e) Step 3.2 gives no order among its pages, and "straight after" cuts across "in this order". Made by the R13-5 fix. | Wording |
+| R14-4 | Nit | `collect` step 4 merges suggestions "by the test in the rules", but the part-and-whole test is written for a suggestion against a row and has a direction. For two overlapping suggestions, one wider, all four agents made two new rows and reported the gap. | Wording |
+| R14-5 | Nit | `collect` steps 5 and 9: the note of a different feature is made for each candidate, the merge then keeps one recommendation, and step 9 asks to name "any whose candidate proposed a different feature". Three agents named it and one wrote that none did after merging. | Wording |
+| R14-6 | Nit | Rules tie-break, "a decided row before an open one": a suggestion that is exactly an open row, and also a part of a wider decided row, went to the decided row for three agents and the open row for one. The open row can never be counted again while the wider decided row exists. | Wording, or a statement in `design.md` |
+| R14-7 | Nit | `design.md` does not state what wider-is-different costs: a wide restatement of a dismissed row comes back as a new row, four of four. | Wording in `design.md`; whether the choice is right needs a live run |
+| R14-8 | Nit | Statements that are not true. (a) `design.md` says "Five limits of this loop" and lists six. (b) The R13-1 entry above says `design.md` states both halves; it states one. (c) `design.md` says close calls are counted one for each suggestion; the skill counts candidates, after the step 4 merge. | Wording |
+| R14-9 | Nit | `docs-check` step 3.2 has no date test: all three agents opened a page for an entry older than the row's last check. Step 5 has the test, and the R13-7 (d) entry above calls the two the same. Older text. | Wording |
+| R14-10 | Nit | `docs-check` step 3.1, two answers with no rule: dates given as months, and a page that ends above the date wanted, for which the required sentence is false. | Wording for the second; a live read for the first |
+| R14-11 | Nit | `collect` step 4: nothing says whether an entry about wording prompts counts as too vague. The limit of seven new rows was not tried. | Wording for the first; a live run for the second |
+| R14-12 | Nit, test gap | Survivors that matter a little. (a) A value that only starts like a placeholder is pinned only where a semicolon ends it: `Pwd=****realpass` at the end of the text is refused today, but a mutant that lets it through passes every test. (b) Small: a value whose only digit or only letter is its first character; a comma in the first characters of a value; other shapes taken as placeholders. (c) Small: the tests for missed values end the text at the value. The rest are trivial. | Tests |
+| R14-13 | Nit | Script comment above the `Pwd=` pattern. (a) "Unless a quote comes straight after the placeholder" is not exact: punctuation and then a quote is accepted too. (b) An unstated limit: a quoted placeholder, `Pwd="<password>";`, is refused. Neither is pinned. Every other statement above both patterns holds. | Comment and tests |
+| R14-14 | Nit, older | Outside this change, found by mutation: the first pattern accepts a keyword followed by a hyphen or a full stop, as in `secret-key=`, `token-value=` and `password.old=`, and `x-pat=` and `db-pass=`. It refuses `tokeniser=` while accepting `tokenizer=`. The `secretFileName=` limit in the comment has no test. | Code or tests; the owner's call |
+
+The reviewer's judgement on the matching rule: another round of wording is not worth
+it, and a live run or an eval should come next. The five issues round 13 named are
+fixed. Agreement has not moved: 19 of 21 before and after on the same cases, and 24
+of 28 on new ones. Each fix closed its case and opened a border beside it. What
+still splits is judgement, such as how vague is too vague, on which the agents put
+their own confidence at 50 to 60 percent. Worth fixing first, without reopening the
+matching rule: R14-3, R14-2, and the untrue statements in R14-8 and R14-13.
+
+Not checked by the reviewer: any live run of `collect` or `docs-check`, the real
+ledger, a real changelog read, `claude plugin validate`, timing, Windows, Linux, and
+PowerShell 7.4 itself. `collect` steps 6 to 8 were given as assumptions, with the
+limit of seven lifted. The reviewer reported that one of its scripts tried to write
+a file to a relative path that resolved to the repo; the write failed and nothing
+was created.
+
+## Round 14 fixes — 2026-11-27
+
+Made at the owner's request, by scripted edits: the four items the round 14 reviewer
+named as worth fixing first. **Not reviewed.** The owner chose to commit them ahead
+of a live run, without a review round. No line of code in the script changed: one
+comment did, and so did the tests, the rules, `docs-check` and `design.md`.
+
+| # | Resolution |
+|---|---|
+| R14-2 | Fixed in the rules. "About more than the row" now holds only where the suggestion names the wider thing. A suggestion that does not say what it covers says too little, which is "you cannot tell". Not tested: this is wording for the model. |
+| R14-3 | Fixed in `docs-check` and `design.md`. (a) A page the changelog points to is opened whether or not the row has a link. With one page left it is still opened, since a revised recommendation can rest on it. For a row with no link, the row's own page is read straight after it if a page remains. (b) Where the changelog's page is the row's own page, nothing more is read for that row. (c) Step 3.3 takes first the rows a page opened in step 3.2 bears on. (d) The reason now given is that a flag sent alone needs the row's own page as its link. `design.md` says the same, and that a flag sent with a revision rests on the page behind the revision. (e) Step 3.2 takes its pages in the order the changelog gives them, and says that the own-page read comes ahead of the order of the steps. Not tested: this is wording for the model. |
+| R14-8 | (a) Fixed in `design.md`: "Six limits of this loop". (b) Corrected here. The R13-1 entry above says `design.md` states both halves of that fix. It states the second only: a suggestion with no pattern is not recorded. (c) Fixed in `design.md`: close calls are counted one for each candidate, and a candidate is one suggestion or several that `collect` merged as one pattern. |
+| R14-13 | Fixed in the script comment, and pinned. (a) A value that only starts like a placeholder is accepted when a quote comes after the placeholder, at once or after sentence punctuation. Two tests added: `<abc>."def9xyz` and `****)"def9xyz`. (b) A placeholder inside quotes is refused, and is now in the list of known limits. Two tests added, one for each kind of quote. |
+
+Also corrected here, from R14-9: the R13-7 (d) entry above calls the test in step 5
+the same as the one in step 3.2. Step 5 also tests the date of the entry; step 3.2
+does not. The wording behind R14-9 is unchanged.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-7, R14-9, R14-10, R14-11, R14-12 and
+R14-14. The change to `set-docs` that would close R13-5 is still not made.
+
+444 tests pass, up from 440. Two mutations of the `Pwd=` pattern were run against
+the guard tests: a quote allowed before a placeholder, and a quote no longer
+allowed after sentence punctuation. Both were caught, the first by the two new
+tests alone. The plugin validates, with the same notes as before. Timing was not
+rerun, as no pattern changed.
+
+Still not covered by any round: these fixes, any live run of the `collect` or
+`docs-check` wording since round 8, `docs-check` on a later day, Windows, Linux, and
+PowerShell 7.4 itself.

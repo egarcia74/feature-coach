@@ -34,7 +34,7 @@
       FEATURE_COACH_TODAY  Overrides today's date (yyyy-MM-dd). For tests.
 
 .EXAMPLE
-    pwsh -NoProfile -File ledger.ps1 add -Fingerprint lint-on-save-hook -Feature hooks `
+    pwsh -NoProfile -File ledger.ps1 add -Fingerprint lint-errors-found-late -Feature hooks `
         -Title 'Lint files as they are saved' `
         -Pattern 'Lint errors were found late, at commit time' `
         -Recommendation 'Add a PostToolUse hook that runs the linter on edited files'
@@ -102,21 +102,43 @@ $SecretPatterns = @(
     # Not names that only describe a secret: tokenizer=, secretName=, token_limit=. The
     # describing word must end the name and follow the keyword or an underscore, so
     # token_account= is still caught. So is secretFileName=: that is a known limit.
+    # A name ending in _pat, _pass or _pwd is matched only in that exact form. Known
+    # limits for _pwd, each pinned by a test:
+    # - Missed: no underscore (dbPwd=, SAPWD=), _PW=, a suffix (my_pwd_old=), a hyphen
+    #   with white space round the equals sign (db-pwd = ...), the name: "value" form,
+    #   and a value that is all letters, all digits or under eight characters.
+    # - Refused though harmless: a folder or a placeholder that mixes letters and
+    #   digits, as in OLD_PWD=/repo/app2 and MYSQL_PWD=${DB_PASSWORD2}.
     '(?i)(?:(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)(?!iz)(?!(?:\w*_)?(?:name|type|count|limit|length|policy|file|path|url|ttl)s?\s*=)\w*|\w*_pat|\w*_pass|\w*_pwd)\s*=\s*["'']?(?=[^\s"'']*\d)(?=[^\s"'']*[a-z])[^\s"'']{8,}'
     # name: "value", only when the value is quoted, so "the token: keep it safe" is prose
     '(?i)(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)(?!iz)(?!(?:\w*_)?(?:name|type|count|limit|length|policy|file|path|url|ttl)s?["'']?\s*:)\w*["'']?\s*:\s*["''](?=[^\s"'']*\d)(?=[^\s"'']*[a-z])[^\s"'']{8,}["'']'
     '(?i)\bpassword\s+is\s+(?=\S*\d)(?=\S*[a-z])\S{6,}'
-    # Pwd=value in a connection string, unless the whole value is a placeholder:
-    # <password>, ****, ${VAR}, $(VAR), %VAR% or {{var}}. The placeholder must be
-    # followed at once by a semicolon, or by sentence punctuation (. , ) ] ` ? ! :) and
-    # then a space, a quote or the end of the text. Punctuation and then a semicolon is
-    # a value that only looks like a placeholder, so it is caught. So is a value that
-    # only starts like one. Known limits, each pinned by a test:
+    # Pwd=value in a connection string. A value is matched only if four or more
+    # characters follow the equals sign before the first semicolon or white space:
+    # Pwd=abc; is accepted. Everything below is about values that pass that test.
+    # The value is let through if the whole of it is a placeholder: <password>, ****,
+    # ${VAR}, $(VAR), %VAR% or {{var}}. Angle brackets may hold white space, as in
+    # <your password>. The other forms may not. A placeholder is the whole value only
+    # when a semicolon follows it at once, or when white space, a quote or the end of
+    # the text follows it, with or without sentence punctuation (. , ) ] ` ? ! :) in
+    # between. Punctuation and then a semicolon is a value that only looks like a
+    # placeholder, so it is caught. So is a value that only starts like one, unless
+    # a quote comes after the placeholder, at once or after sentence punctuation.
+    # Known limits, each pinned by a test:
     # - A real password shaped like a whole placeholder, such as <Fake9!Pass>, is
     #   accepted wherever a placeholder would be. The guard cannot tell the two apart.
     # - A placeholder, then punctuation, then a semicolon is refused in prose too.
-    # - Other variable forms, such as $VAR, are refused.
-    # Only a name that is exactly Pwd is matched here. X_PWD= is left to the first pattern.
+    # - Other variable forms, such as $VAR, are refused. So is a variable form with
+    #   white space inside, such as ${DB PASSWORD}.
+    # - A placeholder, then a quote, then more of the value is accepted, as in
+    #   <abc>"def9xyz: the quote is taken to end the value. Sentence punctuation
+    #   before the quote changes nothing: <abc>."def9xyz is accepted too.
+    # - A placeholder inside quotes, as in Pwd="<password>";, is refused: the value
+    #   then starts with the quote.
+    # - White space on either side of the equals sign defeats this pattern: Pwd =value
+    #   and Pwd= value are accepted.
+    # Matched here: pwd= at the start of a word, in any letter case. That covers Pwd=,
+    # x-pwd= and db.pwd=. X_PWD= is left to the first pattern.
     '(?i)\bpwd=(?!(?:<[^<>;]*>|\*+|\$\{[^{};\s]*\}|\$\([^();\s]*\)|%\w+%|\{\{[^{};\s]*\}\})(?:;|[.,)\]`?!:]*(?:[\s"'']|$)))[^;\s]{4,}'
     '(?i)\bAccountKey=[a-z0-9+/=]{20,}'
     '(?i)[?&]sig=[a-z0-9%+/=]{16,}'
