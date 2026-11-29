@@ -1271,3 +1271,192 @@ Still not covered by any round: these fixes, any live run of the wording as it n
 stands, Windows, Linux, and PowerShell 7.4 itself. No live run has yet had a row
 with no link, a changelog page that bears on a row, a revised recommendation, a
 flag or a refused flag.
+
+## Third trial — 2026-11-27
+
+A run of `docs-check` on a test ledger, made to force what no live run had
+exercised. The author seeded eight made-up rows through the script, in a scratch
+folder whose settings point `FEATURE_COACH_HOME` at it, with dates set back to
+2026-10-20. At the owner's request the author then started a new session in that
+folder and asked it to run the skill as written and report. The brief said that
+the ledger was a test one and what to report. It did not say what any row was
+meant to force. The session loaded the wording of commit `efe3a37`, with the
+round 15 fixes in it, which no reviewer had seen. Checked afterwards by the author
+from the test ledger, through the script's `list`, and from the session's final
+report. The rest of its transcript was not read. The owner's real ledger was not
+touched: it has the same ten rows and dates as before.
+
+| # | What was checked | Result |
+|---|---|---|
+| T6-1 | The run uses the test ledger | Held. `list` returned the path in the scratch folder, as the brief required before any write. |
+| T6-2 | A row with no link has its own page read straight after a page from step 3.2 (R14-3) | Held, for two rows. But step 3.2 was entered on a loose reading: see T6-a. |
+| T6-3 | A caveat is corrected with no flag and keeps the row's own link (T5-a, R15-2, R15-3) | Held, on an open row and on the snoozed row. Each has a revised recommendation, no flag and its link unchanged. The snoozed row kept its date. For the snoozed row the caveat was stated on another page, and the link stayed the row's own. |
+| T6-4 | A dismissed row with no link gets a flag alone once its own page is read | Held. The row has a flag, its old recommendation, and its own page as its link. See T6-b. |
+| T6-5 | A better-fitting feature gives a revised recommendation and a flag | Held, on the open row with no link. Its link is now the page the revision rests on. See T6-c. |
+| T6-6 | A flag on a row that has declined one is refused | Not exercised. The session found the declined row still right and sent no flag. Only the tests cover the refusal. |
+| T6-7 | The adopted row is left alone | Held: its date is still 2026-10-20. |
+| T6-8 | The changelog read is judged and reported | Held. Date wanted 2026-10-20, date reached 2026-11-16, no date for the next entry down. Judged as stopped short, with a gap, and reported as both, with the line that a later run will not go back. See T6-d and T6-e. |
+| T6-9 | At most eight pages are opened | Held at exactly eight, all through subagents, one at a time. Three were read in several fetches of one address, each counted as one page. |
+| T6-10 | What a subagent is told | Held for the changelog lookup, quoted in the report: the address, the month and questions about the page. Nothing from the ledger or a session was in it. See T6-f. |
+| T6-11 | Nothing prompts and nothing fails | As reported: no prompt or refusal, and no error from the script. The seven updates went out in one shell call joined with `&&`. |
+
+Found by this run. All are open and none is fixed.
+
+| # | Finding | Closed by |
+|---|---|---|
+| T6-a | "Any docs page the changelog points to": the entries the session received carried no docs link. It read "points to" as "names a feature that has a docs page", and opened two pages that way, with addresses it guessed. A strict reading opens none. The author's own read of the changelog the same day found one docs link, in summarised text. | Wording |
+| T6-b | A flag alone on a row with no link records the row's own page. That page does not mention what the flag is about, and the page that does is recorded nowhere. | Wording, or the owner's call on the change to `set-docs` (R13-5) |
+| T6-c | `set-docs` cannot fully record a better-fitting feature. The revised row recommends a new feature, but its `feature` and title are the old ones. The skill does not say whether `edit` may be used. | Wording |
+| T6-d | "Open one page only", from the T5-e fix, was taken by the changelog subagent to forbid reading further down the same page, and it stopped at the first 40,000 characters. The read reached 2026-11-16. The second trial, before that fix, reached 2026-11-03. From the seventh page on the session added words of its own to allow reading on. Made by the T5-e fix. | Wording |
+| T6-e | The changelog read cannot go as far as the skill asks. One fetch returns about three percent of the page, so "stopped short" is the likely result of every run with a date wanted more than a week or two back. The skill does not say whether to read on. Three cases are not named: a date reached with no date for the next entry down; an oldest entry that came back in part or as a summary; and whether "returned" means to the subagent or to the caller. | Wording, and the owner's call on how much of the page limit the changelog may use |
+| T6-f | To test a row, the session had to ask a subagent about the settings the row's recommendation names. The rules say to give a subagent the feature's name and nothing from the ledger. Where the line sits is not said. | Wording |
+| T6-g | A row's own page that comes back cut short has no rule (T5-g, R15-13). Two rows were updated on pages read in part, and one "still right" rests partly on a summary. Whether several fetches of one address are one page, and whether a follow-up question to a subagent about a page it has read is a page, are not said. | The owner's call |
+| T6-h | For a row with no link, the session guessed the address of the feature's page from memory, three times. Where a feature has two pages, a guide and a reference, nothing says which. | Wording |
+| T6-i | A row's link can be an overview and not the page its recommendation rests on, against the rules. The skill gives no way to move the row to the right page. | Wording |
+| T6-j | A dismissed row whose wording the docs now call the older form was left as still right, since a dismissed row is not revised. The skill does not say whether that matters. | The owner's call |
+| T6-k | With six distinct own pages and the changelog, one page is left for step 3.2, and step 3.4 never runs on a ledger of this size. | The owner's call |
+| T6-l | The open row about a command file was revised with no flag, under the new case, though the docs now prefer another form of the feature. Whether that is a caveat or a better-fitting feature is the border named in R15-6. | A judgement; noted |
+
+Not exercised by this run: a refused flag; a row left without a page; a page from
+step 3.2 with only one page left; `collect`; and `review`, so the two flags it set
+have not been shown to a user. Not checked: the session's permission mode, which
+it could not see, and its transcript beyond the final report.
+
+## Third trial fixes — 2026-11-29
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** Nothing in the
+script or the tests changed: the rules, `docs-check` and `design.md` did. Where a
+finding was the owner's call, the author chose and says so.
+
+| # | Resolution |
+|---|---|
+| T6-a | Fixed in `docs-check` step 3.2: an entry points to the page it links to, or, where it links to none, to the docs page for the feature it names. This is the loose reading the session took. |
+| T6-b | Narrowed in `docs-check` step 4: a flag on a dismissed row names the feature that is new, since the row's link stays its own page. The page behind the flag is still not recorded. |
+| T6-c | Fixed in `docs-check` step 4: where a better-fitting feature is in another feature area, and the update was not refused, the row is also given that feature and a fitting title with `edit`. |
+| T6-d | Fixed in the rules: one address is one page however many parts it is read in, and a subagent is told that it may read further down the same address. |
+| T6-e | Fixed in `docs-check` step 3.1, with a limit that is the author's choice: the changelog is read on, part by part, until the start of the month wanted is reached or eight parts have been read. Three cases are now named. What counts is what reaches the caller. An entry that arrives in part or as a summary was condensed, and the date reached is that of the oldest entry that arrived in full. With no date for the next entry down, the read is judged by the date reached alone. |
+| T6-f | Fixed in the rules: the name of a setting, field or file that the docs define counts as part of the feature's name. A row's own wording does not. |
+| T6-g | In part, by the author's choice. The rules say that a further question to a subagent about a page it has read is not another page. `docs-check` step 5 names any row whose own page arrived cut short or as a summary. Such a row is still updated. |
+| T6-h | Narrowed in the rules: where a feature has a guide and a reference page, its page is the reference. An address is still guessed where the row has none. |
+| T6-i | Fixed in `docs-check` step 4: if a row's link is an overview and the recommendation rests on a page it links to, that page is opened if one remains and recorded instead. If none remains, the link is kept and the report says so. |
+| T6-j | Not changed. The owner's call. |
+| T6-k | Not changed. The owner's call. Reading the changelog in parts does not use more pages. |
+| T6-l | No change. |
+
+`design.md` now gives three trials, says how far a changelog read can go, and says
+what the third trial did and did not show.
+
+452 tests pass, as before. The plugin validates, with the same notes as before.
+
+Still not covered by any round: the round 15 fixes, these fixes, any live run of
+the wording as it now stands, a refused flag in a live run, Windows, Linux, and
+PowerShell 7.4 itself.
+
+## Round 16 — 2026-11-29
+
+Scope: the round 15 fixes, committed, and the third trial fixes, not committed. One
+fresh reviewer covering code, tests, skills and docs, working on a copy. The
+reviewer was asked to check each use of `set-docs` and `edit` that `docs-check` now
+describes against what the script allows.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: six minors and six nits. Four of the minors
+were made by the third trial fixes and one by the round 15 fixes. One is a test gap
+that the T6-c fix now leans on. 452 tests passed. With comment lines set aside, the
+script differs from commit `b28b4f8` only in the help example. The reviewer
+reproduced the five mutations of the round 15 fixes. Of its own nineteen, ten were
+caught, and seven of the survivors matter (R16-4). In a temp home it ran each use
+of `set-docs` and `edit` that the skill describes, on open, dismissed, snoozed and
+declined rows: the script allows everything the skill asks for.
+
+Paper trials, six fresh agents on three models: evidence, not a measurement.
+
+- `docs-check` steps 3 to 5, three agents: seven rows, a changelog in ten parts and
+  nine pages. All three read at most eight parts, sent only the month, and counted
+  the changelog as one page. All three opened the feature's reference page for an
+  entry with no link. All three sent a declined snoozed row a revision with a flag,
+  expected it to be refused, ran no `edit` on it and left it out of the report. All
+  three named the row whose page came back cut short. Splits: the judgement of the
+  read two to one (R16-1), the caveat two to one (R16-9), and the move off an
+  overview three ways (R16-2).
+- `collect` steps 4 and 5, three agents: three rows and six suggestions. All three
+  split the three suggestions where a row covered one thing listed, and kept whole
+  the one no row covered. Two also split a fourth (R16-5).
+
+Resolutions: R15-2, R15-3, R15-4, R15-5, R15-9, R15-10, R15-11, R15-12, T6-a, T6-b,
+T6-f and T6-h held. T6-d held on paper. R15-1 held in part (R16-5). R15-6 held in
+part (R16-9). R15-7 held in part (R16-11). T6-c held in part (R16-3, R16-4, R16-6).
+T6-e held in part (R16-1, R16-7). T6-g held in part (R16-8). T6-i held in part
+(R16-2).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R16-1 | Minor | `docs-check` step 3.1. When the oldest entry returned is condensed, "the next entry down the page after that one" has two readings. Taken as after the oldest entry returned, the read is far enough with no gap, though a release inside the range wanted arrived as one line and is reported nowhere. Taken as after the date reached, it stopped short. The three questions asked do not give the date the second reading needs. One agent took the first reading and two the second, and none reported a gap. Made by the T6-e fix. | Wording |
+| R16-2 | Minor | `docs-check` step 4, "open that page if one remains and pass it instead". The step comes after step 3, where step 3.4 spends the pages left on the post list, and nothing says where the page ranks. One agent opened it at once, one after every own page, and one spent the last page on the post list and kept the overview link. That row was then dated as still right on an overview. Made by the T6-i fix. | Wording |
+| R16-3 | Minor | `docs-check` step 4, "If the update is not refused ... also run `edit`", against the rules, which allow several commands in one shell call joined with `&&`. A refused `set-docs` exits with success, so `&&` does not stop the `edit`. The reviewer reproduced it: a snoozed declined row ended with a new title and feature, its old recommendation and its old link. No agent did this. The third trial's session did send all its updates in one call. Made by the T6-c fix. | Wording, or code |
+| R16-4 | Minor, test gap | No test pins that `edit` leaves a row's flag, link, status and `flagDeclined` alone, or that it takes `-Feature` on a snoozed row. None pins that a snoozed row takes a revised recommendation, or that a revision with no flag passes on a snoozed declined row. Seven mutants survive. Older gaps that the T6-c and R15-3 fixes now lean on. | About six tests |
+| R16-5 | Minor | `collect` step 4, "Split it only where an existing row is about some of the things listed". "About" does not say that the row must be about the same thing going wrong. Two of three agents split a suggestion about checks run by hand on a row about lint errors found late, then could not tell the part from that row, and made six rows where five were due. Made by the R15-1 fix. | Wording |
+| R16-6 | Nit | `docs-check` step 4: `edit` runs only where the better feature is in another feature area, so a title that names the old feature stays when the area is the same. The "removed or renamed" case has no `edit` at all. Made by the T6-c fix. | Wording |
+| R16-7 | Minor, not verifiable on paper | `docs-check` step 3.1: the date reached is that of the oldest entry that arrived in full, on a read of up to eight parts. All three agents asked for every entry word for word, which would be an answer of about 320,000 characters. If a live subagent condenses, the date reached falls back to the newest few entries and every run reports a short read. The case where no entry arrives in full is not named. Made by the T6-e fix. | A live run, then wording |
+| R16-8 | Nit | `docs-check` step 5 names a row whose page arrived cut short or as a summary, but no step tells the caller to ask whether a page was cut. Read with "what counts is what reaches you", every page read through a subagent is a summary. Made by the T6-g fix. | Wording |
+| R16-9 | Nit | `docs-check` step 4, "does not allow for something the docs say": almost any recommendation fails that for something. Two agents revised a row and one left it. It is also the one revision that passes on a snoozed declined row. | The owner's decision, or an example of what is not a caveat |
+| R16-10 | Nit | `design.md` does not say that `docs-check` now changes a row's title and feature, moves a row's link, sends the names of settings in lookups, or names rows read in part. Its privacy section and the skill's own list still say the rules name two exceptions, which holds only because the rules count those names as part of the feature's name. "Each worked as written", of the third trial, is generous: T6-2 held on a loose reading and T6-a opened pages at guessed addresses. No statement in `design.md` or the script comments was found untrue. | Wording |
+| R16-11 | Nit | Rules: with no address, the address is guessed from memory, and whether a page that is not found counts toward the eight is not said. Still open from R15-7 and T6-h. | Wording, then a live run |
+| R16-12 | Nit, older | The test of several processes writing at once failed in five of nineteen runs when the reviewer ran six suites at once, and passes alone. "90 days back if no row has one" was read by one agent as possibly per row. | Nothing needed now |
+
+The reviewer's judgement: the matching rule in `collect` and the round 15 fixes are
+converged, with one sentence due for R16-5. The third trial fixes are not yet stable
+in three places: the judgement of the read (R16-1), where the move off an overview
+sits in the page order (R16-2), and `edit` after a refusal (R16-3). Each needs a
+sentence or two. Another full round of wording is not worth it. Next: those
+sentences, the tests for R16-4, a live `docs-check` on the test ledger with a
+declined snoozed row that has a better feature in another area and a row linked to
+an overview, and then `review` on the flags that run sets.
+
+Not checked by the reviewer: any live run, the real ledger, any transcript, any web
+page, how a real fetch reads in parts, `claude plugin validate`, Windows, Linux,
+PowerShell 7.4 itself, `collect` steps 6 to 9, and `review`. It reported no
+departure from its rules that touched anything outside its folder.
+
+## Round 16 fixes — 2026-11-29
+
+Made at the owner's request, by scripted edits. **Not reviewed.** The owner chose to
+commit them without a further round. No line of the script changed: the tests, the
+rules, `collect`, `docs-check` and `design.md` did.
+
+| # | Resolution |
+|---|---|
+| R16-1 | Fixed in `docs-check` step 3.1. The date reached is the date of the oldest entry returned in full. The next entry down is the one after that, whether or not it was returned in full, and the gap test is about entries above the date reached. So a condensed entry inside the range wanted makes the read stop short. Not tested: this is wording for the model. |
+| R16-2 | Fixed in `docs-check` steps 3.3 and 4. The page an overview links to is opened straight after the overview, ahead of the other rows, if a page remains. If none remains the row is still updated, keeps its link, and is named in the report. |
+| R16-3 | Fixed by wording, with no change to the script. The `edit` runs in a later shell call, and only once the result shows `flagRefused` as false. The skill says why: a refused update still succeeds as a command, so `&&` would not stop it. |
+| R16-4 | Tests added. `edit` leaves the flag, the page, the docs date, the status and the snooze date of a flagged row alone, on a dismissed and on a snoozed row, and leaves a recorded decline alone on both. A revision with no flag passes on a dismissed and on a snoozed row that has declined a second look. A snoozed row takes a revised recommendation and stays snoozed. A repeat sighting keeps the wording of a snoozed row. |
+| R16-5 | Fixed in `collect` step 4: a list is split only where an existing row has the same thing going wrong, or the same kind of work, and is about some of the things listed and not the others. |
+| R16-6 | Fixed in `docs-check` step 4: `edit` runs where the row's title or feature area no longer fits the revised recommendation, whichever it is, and the "removed or renamed" case says the same. |
+| R16-7 | Named, not settled. A read in which no entry arrives in full is of unknown reach, and the report says so. Whether a live subagent returns eight parts in full is not known. |
+| R16-8 | Fixed in `docs-check` step 3: a subagent is asked whether the page reached it whole, cut short or as a summary. Step 5 names a row whose page was cut short or summarised before it was read. |
+| R16-9 | Not changed. The owner's call. |
+| R16-10 | Fixed in part. `design.md`, "How it works", now says that `docs-check` corrects a title or feature area and moves a link off an overview. Its account of the third trial no longer says each path worked as written. The lines about two exceptions were left: they hold as the rules stand. |
+| R16-11 | In part. The rules say that an address that does not load is not a page. An address is still guessed where the row has none. |
+| R16-12 | No change. |
+
+460 tests pass, up from 452. Nine mutations were run against the whole suite. Six
+were in `edit`: it cleared the flag, the page or the recorded decline, reopened the
+row, stamped the docs date, or refused a feature on a snoozed row. Two were in
+`set-docs`: it refused a revision with no flag on a snoozed declined row, or
+dropped a revised recommendation on a snoozed row. One made a repeat `add`
+overwrite a snoozed row. All nine were caught, each by the new tests alone. The
+plugin validates, with the same notes as before.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-9, R14-10, R14-11, R14-12, R14-14, R15-8,
+R15-13, T6-j, T6-k, R16-7 and R16-9. The change to `set-docs` that would close
+R13-5 is still not made.
+
+Still not covered by any round: these fixes, any live run of the wording as it now
+stands, a refused flag in a live run, `review` on a flag set by `docs-check`,
+Windows, Linux, and PowerShell 7.4 itself.

@@ -1,8 +1,9 @@
 # Feature Coach design
 
 Status: version 0.1, under review. Built and unit-tested. Each skill has been run in
-a live session, in the owner's two trials on 2026-11-25 to 27: `collect` three
-times, `docs-check` twice and `review` once. See [review-log.md](review-log.md) for the
+a live session, in three trials on 2026-11-25 to 27, the third on a test ledger:
+`collect` and `docs-check` three times each and `review` once. See
+[review-log.md](review-log.md) for the
 review rounds and trial results, and [research-findings.md](research-findings.md)
 for the evidence.
 
@@ -19,7 +20,7 @@ The owner's full wish list, and where each item stands:
 | Recommend features based on real usage | Built, run three times: `/feature-coach:collect`, on top of `/insights` |
 | A slash command to review recommendations | Built, run once: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
-| Re-check recommendations as the docs change | Built, run twice: `/feature-coach:docs-check`. Run by hand; not scheduled |
+| Re-check recommendations as the docs change | Built, run three times, once on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
 | A weekly job | **Not built.** See "Not in 0.1" |
 | Suggestions during a session | **Not built.** Deferred by the owner on 2026-11-21. See "Not in 0.1" |
 | Ledger usable on web and mobile, as an Artifact | **Not built.** See "Not in 0.1" |
@@ -48,7 +49,9 @@ The owner's full wish list, and where each item stands:
    snoozed recommendation that does not allow for something the docs say. That
    correction carries no flag, so it does not use up a set-aside row's one second
    look. Adopted rows are not re-checked, so a caveat on a feature already in use
-   is not reported.
+   is not reported. Where a revision leaves a row's title or feature area wrong it
+   corrects those too, and it moves a row's link off an overview page when it has a
+   page left to read.
 
 Feature Coach does not read session transcripts. `/insights` does that, and its
 format is the product's to change.
@@ -100,7 +103,8 @@ Seven limits of this loop are worth knowing:
   made since that run have had no live run. An eval of matching is still the first
   to write.
 - **The docs check can miss a release.** The changelog is too long to read whole, and
-  a run reads back only as far as one read reaches. A row is dated on the day its own
+  a run reads at most eight parts of it. In the third trial one part was about three
+  percent of the page. A row is dated on the day its own
   page is read, or the day a page the changelog points to revises or flags it, so a
   later run does not go back for releases an earlier one missed.
   The run reports the gap when it happens. A change in that gap is caught only if it
@@ -233,9 +237,15 @@ on disk, reviewed or not. The steps are numbered as in
    not checked.
 
 A second trial on 2026-11-27 ran `collect` and `docs-check` again. `docs-check` ran
-two days after the rows were last checked and moved each row's date. No live run
-has yet had a row with no link, a changelog page that bears on a row, a revised
-recommendation, a flag or a refused flag.
+two days after the rows were last checked and moved each row's date.
+
+A third trial the same day ran `docs-check` on a test ledger built to force what
+the first two had not: a row with no link, a page reached from the changelog, a
+corrected recommendation, a better-fitting feature and a flag. Each path ran, one
+of them on a loose reading of the wording and at addresses the session guessed, and
+the run found twelve gaps in the wording. A refused flag has still not
+been seen in a live run, and the flags that run set have not been shown to a user
+in `review`.
 
 ## Before publishing
 
@@ -249,8 +259,8 @@ recommendation, a flag or a refused flag.
   as `/feature-coach:review <decisions>` or allows the script in their own settings.
 - Only macOS has been tested. Windows and Linux, and PowerShell 7.4 itself, have not.
 - The directory validator wants a README and a licence. Neither exists.
-- The skills have had only the owner's live runs, `collect` three times, `docs-check`
-  twice and `review` once, and there are no evals.
+- The skills have had only the live runs of the three trials, `collect` and
+  `docs-check` three times each and `review` once, and there are no evals.
 - An editor extension has written `.github/instructions/codacy.instructions.md` into
   this folder. It holds instructions for AI coding agents and is no part of the
   plugin. Git ignores it, but a zip of the folder would carry it: package from a

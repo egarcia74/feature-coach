@@ -325,9 +325,11 @@ Describe 'ledger.ps1' {
             $result['item'][$Field] | Should -Be $Kept
         }
 
-        It 'keeps the wording of a <_> row on a repeat sighting' -ForEach 'dismissed', 'adopted' {
+        It 'keeps the wording of a <_> row on a repeat sighting' -ForEach 'dismissed', 'adopted', 'snoozed' {
             New-Row | Out-Null
-            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = $_ } | Out-Null
+            $decision = @{ Fingerprint = 'lint-on-save-hook'; Status = $_ }
+            if ($_ -eq 'snoozed') { $decision['Days'] = 30 }
+            Invoke-Ledger set-status $decision | Out-Null
             $result = New-Row -With @{ Title = 'A different title'; Pattern = 'A different pattern'; Recommendation = 'A different recommendation'; Feature = 'skills' }
             $result['action'] | Should -Be 'suppressed'
             $result['item']['title'] | Should -Be 'Lint files as they are saved'
@@ -1132,6 +1134,55 @@ Describe 'ledger.ps1' {
             $result['item']['status'] | Should -Be $_
             $result['item']['docsUrl'] | Should -Be 'https://code.claude.com/docs/en/hooks'
             $result['item']['docsVerified'] | Should -Be '2026-11-25'
+        }
+
+        It 'takes a revision with no flag on a <_> row that has declined a second look' -ForEach 'dismissed', 'snoozed' {
+            $aside = if ($_ -eq 'snoozed') { @{ Status = 'snoozed'; Days = 30 } } else { @{ Status = 'dismissed' } }
+            Invoke-Ledger set-status ($script:Row + $aside) | Out-Null
+            Invoke-Ledger set-docs ($script:Docs + @{ Flag = 'Look again' }) | Out-Null
+            Invoke-Ledger set-status ($script:Row + $aside) | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger set-docs ($script:Docs + @{ Recommendation = 'A corrected recommendation' })
+            $result['flagRefused'] | Should -BeFalse
+            $result['item']['recommendation'] | Should -Be 'A corrected recommendation'
+            $result['item']['status'] | Should -Be $_
+            $result['item']['flagDeclined'] | Should -Be '2026-11-21'
+            $result['item']['docsVerified'] | Should -Be '2026-11-25'
+        }
+
+        It 'takes a revised recommendation on a snoozed row and leaves it snoozed' {
+            Invoke-Ledger set-status ($script:Row + @{ Status = 'snoozed'; Days = 30 }) | Out-Null
+            $result = Invoke-Ledger set-docs ($script:Docs + @{ Recommendation = 'A corrected recommendation' })
+            $result['item']['recommendation'] | Should -Be 'A corrected recommendation'
+            $result['item']['status'] | Should -Be 'snoozed'
+            $result['item']['snoozeUntil'] | Should -Be '2026-12-21'
+        }
+
+        It 'leaves the flag, the page, the dates and the status of a flagged <_> row alone on edit' -ForEach 'dismissed', 'snoozed' {
+            $aside = if ($_ -eq 'snoozed') { @{ Status = 'snoozed'; Days = 30 } } else { @{ Status = 'dismissed' } }
+            Invoke-Ledger set-status ($script:Row + $aside) | Out-Null
+            Invoke-Ledger set-docs ($script:Docs + @{ Flag = 'Look again' }) | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger edit ($script:Row + @{ Title = 'A new title'; Feature = 'skills' })
+            $result['item']['title'] | Should -Be 'A new title'
+            $result['item']['feature'] | Should -Be 'skills'
+            $result['item']['flag'] | Should -Be 'Look again'
+            $result['item']['docsUrl'] | Should -Be 'https://code.claude.com/docs/en/hooks'
+            $result['item']['docsVerified'] | Should -Be '2026-11-21'
+            $result['item']['status'] | Should -Be $_
+            $result['item']['flagDeclined'] | Should -BeNullOrEmpty
+            if ($_ -eq 'snoozed') { $result['item']['snoozeUntil'] | Should -Be '2026-12-21' }
+        }
+
+        It 'leaves a recorded decline on a <_> row alone on edit' -ForEach 'dismissed', 'snoozed' {
+            $aside = if ($_ -eq 'snoozed') { @{ Status = 'snoozed'; Days = 30 } } else { @{ Status = 'dismissed' } }
+            Invoke-Ledger set-status ($script:Row + $aside) | Out-Null
+            Invoke-Ledger set-docs ($script:Docs + @{ Flag = 'Look again' }) | Out-Null
+            Invoke-Ledger set-status ($script:Row + $aside) | Out-Null
+            $result = Invoke-Ledger edit ($script:Row + @{ Feature = 'skills' })
+            $result['item']['flagDeclined'] | Should -Be '2026-11-21'
+            $result['item']['status'] | Should -Be $_
+            $result['item']['feature'] | Should -Be 'skills'
         }
 
         It 'takes a flag on a declined row the user has since adopted, because it is no longer set aside' {

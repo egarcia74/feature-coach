@@ -39,8 +39,9 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    Where one suggestion carries two patterns, split it and treat each part as a
    suggestion of its own. A suggestion that lists several commands, tools, checks
    or kinds of file is one pattern, not several. Split it only where an existing
-   row is about some of the things listed and not the others: then the things the
-   row covers are one part and the rest are another. Merge suggestions that
+   row has the same thing going wrong, or the same kind of work, and is about some
+   of the things listed and not the others: then the things the row covers are
+   one part and the rest are another. Merge suggestions that
    describe the same pattern, by the
    test in the rules. A merged candidate keeps the recommendation of the suggestion
    the report shows happening most often, or of the first if you cannot tell. Leave
