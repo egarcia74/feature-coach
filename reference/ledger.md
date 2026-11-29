@@ -247,7 +247,8 @@ names or anything else from the user's sessions into a search query or a URL. Th
 same holds for a lookup you hand to a subagent: give it the feature's name and your
 question about the docs, and nothing from the report, the ledger or the session.
 The name of a setting, field or file that the docs themselves define counts as
-part of the feature's name. A row's own wording does not.
+part of the feature's name. So does a row's feature area. A row's own wording does
+not.
 
 Tell a subagent to open one page and to follow no links from it: the page you
 name, or, where you have no address, the docs page for that feature. Where a
@@ -257,6 +258,7 @@ one page, however many parts it is read in: tell the subagent that it may read
 further down the same address. A further question to a subagent about a page it
 has already read is not another page. Nor is an address that does not load.
 
-Two things from the ledger may go into a lookup. One is a row's `docsUrl`, which is
+Besides a feature's name, which may be a row's feature area or the feature its
+recommendation names, two things from the ledger may go into a lookup. One is a row's `docsUrl`, which is
 the address of a docs page and holds nothing from a session. The other is the month
 that a read of the changelog goes back to, taken from a row's `docsVerified` date.

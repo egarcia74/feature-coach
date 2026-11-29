@@ -1,8 +1,9 @@
 # Feature Coach design
 
 Status: version 0.1, under review. Built and unit-tested. Each skill has been run in
-a live session, in three trials on 2026-11-25 to 27, the third on a test ledger:
-`collect` and `docs-check` three times each and `review` once. See
+a live session, in four trials on 2026-11-25 to 29, the last two on test ledgers:
+`collect` three times, `docs-check` four times and `review` twice, once with no
+decision recorded. See
 [review-log.md](review-log.md) for the
 review rounds and trial results, and [research-findings.md](research-findings.md)
 for the evidence.
@@ -18,9 +19,9 @@ The owner's full wish list, and where each item stands:
 | Goal | Status in 0.1 |
 |---|---|
 | Recommend features based on real usage | Built, run three times: `/feature-coach:collect`, on top of `/insights` |
-| A slash command to review recommendations | Built, run once: `/feature-coach:review` |
+| A slash command to review recommendations | Built, run twice, once shown only: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
-| Re-check recommendations as the docs change | Built, run three times, once on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
+| Re-check recommendations as the docs change | Built, run four times, twice on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
 | A weekly job | **Not built.** See "Not in 0.1" |
 | Suggestions during a session | **Not built.** Deferred by the owner on 2026-11-21. See "Not in 0.1" |
 | Ledger usable on web and mobile, as an Artifact | **Not built.** See "Not in 0.1" |
@@ -51,7 +52,11 @@ The owner's full wish list, and where each item stands:
    look. Adopted rows are not re-checked, so a caveat on a feature already in use
    is not reported. Where a revision leaves a row's title or feature area wrong it
    corrects those too, and it moves a row's link off an overview page when it has a
-   page left to read.
+   page left to read. A revised row keeps the link of the page that was read,
+   which may not be the page its new advice rests on: the report names such a row.
+   A row that has declined a second look is still dated as
+   checked when a flag on it is refused, so it can carry advice the docs no longer
+   favour, and nothing tells the user.
 
 Feature Coach does not read session transcripts. `/insights` does that, and its
 format is the product's to change.
@@ -103,8 +108,15 @@ Seven limits of this loop are worth knowing:
   made since that run have had no live run. An eval of matching is still the first
   to write.
 - **The docs check can miss a release.** The changelog is too long to read whole, and
-  a run reads at most eight parts of it. In the third trial one part was about three
-  percent of the page. A row is dated on the day its own
+  a run reads at most eight parts of it, which in the fourth trial covered 26 days.
+  On that one run's figures, a date wanted more than about four weeks back gives a
+  short read. The reader cannot hand back what it reads either, so the run asks
+  only for the lines that name the rows' feature areas and for the names of what
+  each release adds. So it misses a bug fix, since fix lines are left out; a line
+  about a row's feature area that does not use its name, unless the reader offers
+  it; and anything about a new feature beyond its name, unless the run asks.
+  Whether lines were left out rests on the reader's own word. A row is dated on the
+  day its own
   page is read, or the day a page the changelog points to revises or flags it, so a
   later run does not go back for releases an earlier one missed.
   The run reports the gap when it happens. A change in that gap is caught only if it
@@ -243,9 +255,17 @@ A third trial the same day ran `docs-check` on a test ledger built to force what
 the first two had not: a row with no link, a page reached from the changelog, a
 corrected recommendation, a better-fitting feature and a flag. Each path ran, one
 of them on a loose reading of the wording and at addresses the session guessed, and
-the run found twelve gaps in the wording. A refused flag has still not
-been seen in a live run, and the flags that run set have not been shown to a user
-in `review`.
+the run found twelve gaps in the wording.
+
+A fourth trial on 2026-11-29 ran `docs-check` on a second test ledger and then showed
+`review`. A flag was refused on a row that had declined one, a row was given a new
+title and feature area after a better-fitting feature, and a link was moved off an
+overview. Each did what the wording asked, though the pages were read six at a
+time, which the wording did not then describe. The changelog step did not work as
+designed: the reader
+could not hand back what it read. The step now asks for less, and that wording has
+had no live run. No decision has been recorded in `review` on a row that
+`docs-check` flagged.
 
 ## Before publishing
 
@@ -259,8 +279,8 @@ in `review`.
   as `/feature-coach:review <decisions>` or allows the script in their own settings.
 - Only macOS has been tested. Windows and Linux, and PowerShell 7.4 itself, have not.
 - The directory validator wants a README and a licence. Neither exists.
-- The skills have had only the live runs of the three trials, `collect` and
-  `docs-check` three times each and `review` once, and there are no evals.
+- The skills have had only the live runs of the four trials, `collect` three times,
+  `docs-check` four times and `review` twice, and there are no evals.
 - An editor extension has written `.github/instructions/codacy.instructions.md` into
   this folder. It holds instructions for AI coding agents and is no part of the
   plugin. Git ignores it, but a zip of the folder would carry it: package from a

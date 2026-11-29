@@ -29,37 +29,64 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
 3. **Read what is new.** Open at most eight pages in a run, counting every page
    that is opened, including one a subagent opens for you. Tell a subagent to open
    one page only, as the rules say, and to say whether the page reached it whole,
-   cut short or as a summary. Open pages in this order:
+   cut short or as a summary. The order below decides which pages get one of the
+   eight places when not all can be read. Have the changelog read first. After
+   that, pages may be read at the same time, so long as a place is kept for each
+   page that a read may still call for: a row's own page after a page from
+   step 3.2, or the page behind an overview. The order is:
    1. The Claude Code changelog, https://code.claude.com/docs/en/changelog. This is
-      how you learn about features that are new since a row was last verified,
-      including ones on pages no row links to. The date wanted is the oldest
+      how you learn about what has changed since a row was last verified,
+      including features on pages no row links to. The date wanted is the oldest
       `docsVerified` date among the rows you are checking, or 90 days back if no row
-      has one. It is a day, and it is what the read is judged against. The page is
-      long and lists the newest release first: ask for the entries back to the
-      start of the month the date wanted falls in. A whole month gives away less of
-      the ledger than a day would, and it is the only date a lookup may carry. One
-      fetch returns only the top of the page, so ask for it to be read on, part by
-      part down the same address, until the start of that month is reached or
-      eight parts have been read. Ask three more things: the date of the oldest
-      entry returned in full, which is the date reached; the date of the next
-      entry down the page after that one, whether or not it was returned in full;
-      and whether every entry from the top of the page down to the date reached
-      is in the answer in full, or some were left out or condensed. What counts is
-      what reaches you, not what a subagent read: an entry that reaches you only
-      in part, or only as a summary, was condensed. Then judge the read:
-      - No dates came back, or no entry reached you in full: its reach is unknown.
-        Judge nothing more about the read, and carry on with step 3.2.
+      has one. It is a day, and it is what the read is judged against.
+
+      The page is far too long to be handed back whole, and one fetch returns only
+      the top of it. So ask for it to be read part by part down the same address,
+      until the start of the month the date wanted falls in is reached or eight
+      parts have been read. A whole month gives away less of the ledger than a day
+      would, and it is the only date a lookup may carry. Do not ask for the
+      entries themselves. For each release read, ask for its version, its date
+      and two things:
+      - word for word, every line outside the bug fixes that names one of the
+        feature areas of the rows you are checking, with any docs link the line
+        gives. For a row whose feature is `other`, give the name of the feature
+        its recommendation names;
+      - the names alone of any feature, command or setting the release adds.
+
+      Ask four more things: which release is the oldest one it searched to the
+      end, and that release's date; the date of the next release down the page,
+      whether or not it was read; whether any release above the oldest one
+      searched was skipped, read in part, or had matching lines left out or
+      shortened; and, if the answer would be too long, to answer newest first and
+      say at which release it stopped.
+
+      If the answer stopped before the oldest release searched, ask the same
+      subagent for the releases below that point, until they are covered or it
+      has no more to give. Ask in the same way for a release it says it skipped
+      or answered in part. If a name it lists as added might bear on a row, ask
+      it for that line. A further question about a page already read is not
+      another page. The date reached is the date of the oldest release that was
+      searched to the end and whose answer reached you. Then judge the read:
+      - No dates came back, or no release was searched to the end, or the answer
+        does not say which was: its reach is unknown. Judge nothing more about
+        the read, and carry on with step 3.2.
       - It went far enough if the date reached is on or before the date wanted, or
-        if the next entry down the page is older than the date wanted. Otherwise
-        it stopped short. If no date came back for the next entry down, judge by
-        the date reached alone.
-      - Whether or not it went far enough, it has a gap if entries above the date
-        reached were left out or condensed, or if the answer does not say.
+        if the release next below the date reached is older than the date wanted.
+        Otherwise it stopped short. If you have no date for that release, judge
+        by the date reached alone.
+      - Whether or not it went far enough, it has a gap if a release above the
+        date reached was skipped, read in part or from a summary, or had
+        matching lines left out or shortened, and asking again did not fill it,
+        or if the first answer does not say.
 
       Note what you found. If that address has moved, find the changelog from
       https://code.claude.com/docs.
    2. Any docs page the changelog points to that bears on a row, in the order the
-      changelog gives them. An entry points to the page it links to, or, where it
+      changelog gives them. A line bears on a row if it changes how the row's
+      recommendation would be carried out, or offers another way to deal with the
+      row's pattern. A line that only names the same feature area does not, and
+      nor does one from a release dated before the row's `docsVerified` date. A
+      line points to the page it links to, or, where it
       links to none, to the docs page for the feature it names. For a row with no
       link, read the row's own page
       straight after such a page if a page remains, ahead of the order here: a
@@ -85,7 +112,9 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    cases, and each update records that the row was checked today.
    - **You read the row's own page**, as step 3.3 defines it, in step 3.2 or in
      step 3.3. Pass that page as `-DocsUrl`. If you revise the recommendation, pass
-     the page the revised one rests on. For a revision that only adds a caveat,
+     the page the revised one rests on, if you read it. If you did not, pass the
+     page you read that says it, and name the row in step 5. For a revision that
+     only adds a caveat,
      that is still the row's own page, even where another page states the caveat.
      If the row's link turned out to be an overview, pass the page step 3.3 had
      you open in its place. If no page remained for that, update the row all the
@@ -107,7 +136,9 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
 
    Update a row even if the changelog read stopped short of the row's date: the
    date records the day the row was checked against the docs, and step 5 reports
-   the short read. What to send with each update:
+   the short read. Revise or flag a row on what a docs page says. A changelog line
+   alone is not enough: it tells you which page to read. What to send with each
+   update:
    - **Still right:** nothing else.
    - **Open or snoozed, and a better-fitting feature exists:** add a revised
      `-Recommendation` and a one-line `-Flag` saying what changed. If the row's
@@ -129,28 +160,33 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
      the user would want:** add a one-line `-Flag` saying what is new. Name the
      feature in it, since the row's link stays its own page. Do not revise it.
 
-   If a result comes back with `flagRefused: true`, the user has already declined a
+   Send a flag where one is due even if `list` shows `flagDeclined` on a row that
+   is set aside: the script refuses it and records the date of the check. If a
+   result comes back with `flagRefused: true`, the user has already declined a
    second look at that row. Only the date of the check was recorded: the flag, the
-   page and any revised recommendation were dropped. Leave the row out of your
-   report.
+   page and any revised recommendation were dropped. Do not name the row in your
+   report. Count it among the rows left as they are.
 
 5. **Report**, briefly: rows revised and why, rows flagged for a second look, how
-   many rows were checked and are still right, and the rows you did not update, by
+   many rows were checked and left as they are, and the rows you did not update, by
    the three groups in step 4. For the second group, say what the page showed, and
    that the row itself still shows its old advice. For the third, name any row
-   that a changelog entry bears on, if the entry is dated on or after the row's
-   `docsVerified` date. If the row has no date, or the entries came back without
-   dates, any entry you read that bears on it will do. The user can run the check
-   again for those. Name any row whose own page was cut short or summarised
-   before it was read: its result rests on part of the page. If the changelog
+   that a changelog line bears on, if its release is dated on or after the row's
+   `docsVerified` date. If the row has no date, or the releases came back without
+   dates, any line that reached you and bears on it will do. The user can run the
+   check again for those. Name any row whose own page was cut short or summarised
+   before it was read: its result rests on part of the page. Name any row whose
+   revised advice rests on a page you did not read: its link is the page you did
+   read. If the changelog
    read was of unknown reach, stopped short or
    had a gap, always say so:
-   - Unknown reach: say that no dates came back, or that no entry arrived in
-     full, so how far the read went is not known.
+   - Unknown reach: say that no dates came back, or that no release was searched
+     to the end, so how far the read went is not known.
    - Stopped short: give the date wanted and the date reached, and say that
-     releases older than the date reached, back to the date wanted, were not read.
-   - A gap: say that some releases newer than the date reached were left out or
-     condensed, or that the answer did not say whether any were.
+     releases older than the date reached, back to the date wanted, were not
+     covered.
+   - A gap: say that some releases newer than the date reached were skipped, read
+     in part or answered in part, or that the answer did not say whether any were.
 
    In each case say that a later run will not go back for what was missed. If
    nothing changed, say so in one line. Point to `/feature-coach:review` if anything

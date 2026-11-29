@@ -1174,6 +1174,18 @@ Describe 'ledger.ps1' {
             if ($_ -eq 'snoozed') { $result['item']['snoozeUntil'] | Should -Be '2026-12-21' }
         }
 
+        It 'leaves the flag, the page and the docs date of a flagged open row alone on an edit of its title' {
+            Invoke-Ledger set-docs ($script:Docs + @{ Flag = 'Look again' }) | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger edit ($script:Row + @{ Title = 'A new title' })
+            $result['item']['title'] | Should -Be 'A new title'
+            $result['item']['feature'] | Should -Be 'hooks'
+            $result['item']['flag'] | Should -Be 'Look again'
+            $result['item']['docsUrl'] | Should -Be 'https://code.claude.com/docs/en/hooks'
+            $result['item']['docsVerified'] | Should -Be '2026-11-21'
+            $result['item']['status'] | Should -Be 'open'
+        }
+
         It 'leaves a recorded decline on a <_> row alone on edit' -ForEach 'dismissed', 'snoozed' {
             $aside = if ($_ -eq 'snoozed') { @{ Status = 'snoozed'; Days = 30 } } else { @{ Status = 'dismissed' } }
             Invoke-Ledger set-status ($script:Row + $aside) | Out-Null

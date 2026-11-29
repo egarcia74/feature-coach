@@ -1460,3 +1460,205 @@ R13-5 is still not made.
 Still not covered by any round: these fixes, any live run of the wording as it now
 stands, a refused flag in a live run, `review` on a flag set by `docs-check`,
 Windows, Linux, and PowerShell 7.4 itself.
+
+## Fourth trial — 2026-11-29
+
+A second run of `docs-check` on a test ledger, followed by `review` shown with no
+decision recorded. The author seeded six made-up rows in a new scratch folder, two
+of which had already declined a flag, with dates set back to 2026-10-20. At the
+owner's request the author started a new session there and asked it to run
+`docs-check` as written, then to show `review`, and to report. The brief did not say
+what any row was meant to force. The session loaded the wording of commit `12e75cf`,
+with the round 16 fixes in it, which no reviewer had seen. Checked afterwards by
+the author from the test ledger, through the script's `list`, and from the
+session's final report. The rest of its transcript was not read. The owner's real
+ledger was not touched.
+
+| # | What was checked | Result |
+|---|---|---|
+| T7-1 | A flag on a row that has declined one is refused, and no `edit` follows (R16-3) | Held, and seen live for the first time. For the snoozed declined row the session sent a revised recommendation and a flag, alone in a shell call. It came back `flagRefused: true`. The row kept its advice, link, title and feature, and only its date moved. No `edit` was run, and the row was left out of the report. |
+| T7-2 | A better-fitting feature in another area is followed by `edit` in a later call (T6-c, R16-3) | Held. `set-docs` went alone, came back not refused, and `edit` followed in a later call. The row has a new title, feature `other`, a flag, and the new page as its link. |
+| T7-3 | A link that is an overview is moved (T6-i, R16-2) | Held. The row's link is now the page its advice rests on, opened as the eighth page. See T7-f. |
+| T7-4 | A caveat is corrected with no flag (R15-3) | Held, on two open rows. |
+| T7-5 | The changelog is read in parts (T6-d, T6-e, R16-1, R16-7) | Held in part. One subagent read eight parts, about a fifth of the page, covering 26 days. Its first answer held no entry lines. After two further questions about the same page, about a tenth of what it read had reached the session. See T7-a. |
+| T7-6 | The read is judged and reported | Held. Date wanted 2026-10-20. By the skill's rule the date reached was 2026-11-10, with the next entry down a day older. Judged as stopped short, with a gap, and reported as both. |
+| T7-7 | The adopted row is left alone | Held. |
+| T7-8 | At most eight pages are opened | Held at exactly eight, one page for each subagent. Six were sent out at once. |
+| T7-9 | `review` shows what `docs-check` did | Held in part. It showed the three open rows, with the flag on the one that has one. See T7-b. |
+| T7-10 | Nothing prompts and nothing fails | As reported: no prompt or refusal, and no error from the script. |
+
+Found by this run. All are open and none is fixed.
+
+| # | Finding | Closed by |
+|---|---|---|
+| T7-a | The changelog step asks for more than a subagent can hand back. It read about 280,000 characters and could not return them, so "what counts is what reaches you" left one entry in full: a release of one line. The date reached was that entry's, by accident, though lines about the rows' features had arrived from releases eleven days older. The skill does not say to ask again for less, which is what the session did, by feature name. Eight parts covered 26 days, so a date wanted further back than that always gives a short read. This confirms R16-7. | A change to what the step asks for, which is the owner's call |
+| T7-b | `review` gives no sign that a row was reworded when the rewording carried no flag: two rows show new advice as if it had always been there. A change of feature area does not show either, since the table has no such column. | Wording in `review`, or the owner's call on R15-3 |
+| T7-c | The refused row now reads as checked today, yet carries advice its own docs page argues against. Neither skill tells the user. This follows from the design of a declined second look. | The owner's call; `design.md` could state it |
+| T7-d | `docs-check` step 5: a refused row is left out of the report, so the counts do not add up to the rows checked. | Wording |
+| T7-e | "Bears on a row": some features are named in almost every release. The session counted two as bearing on a row and called it a judgement. | Wording narrows it |
+| T7-f | "Straight after" presumes that pages are read one at a time. Six went out at once. | Wording |
+| T7-g | Where a row's own page recommends another feature and that feature's page was not read, the skill does not say which page a revision passes. The refusal made it moot here. | Wording |
+| T7-h | "A better-fitting feature exists": nothing says whether an experimental feature that is off by default counts, or whether to replace the advice or add to it. The session led with the new feature and kept the old as a fallback, then guessed the feature area. | The owner's call |
+| T7-i | A caveat was taken from a changelog line that the row's own page does not confirm. | Wording |
+| T7-j | The skill does not say whether to send a flag when `list` already shows that the row has declined one. The session sent it, which is how the row's date got recorded. | Wording |
+| T7-k | The dismissed declined row was judged still right, so a flag alone was not refused in this run. Its note gave little to go on. | Noted |
+| T7-l | "Cut short or summarised before it was read" was taken to mean how the page reached the subagent, since everything reaches the caller as an answer with quotes. One page was read in part. | Noted |
+
+Also reported, and outside the plugin: the harness marked five subagent answers as
+holding text shaped like instructions, which was docs text being quoted, and three
+subagents said that unrelated text had been appended to what a fetch returned,
+which they ignored. In `review` the session printed only the first lines of
+`rules`, relying on its read earlier in the same session.
+
+Not exercised by this run: a flag alone refused on a dismissed row; a row left
+without a page; a decision recorded in `review`; and `collect`.
+
+## Fourth trial fixes — 2026-11-29
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** Nothing in the
+script or the tests changed: `docs-check`, the rules and `design.md` did. The
+changelog step is reworked, which the owner chose.
+
+| # | Resolution |
+|---|---|
+| T7-a | `docs-check` step 3.1 is rewritten. It no longer asks for the entries. For each release read it asks for the version, the date, every line outside the bug fixes that names a feature area of the rows being checked, and the names alone of what the release adds. It asks which release is the oldest one searched to the end, the date of the next one down, and whether any release above was skipped, read in part or answered in part. Where the answer stops early, or a name that was added might bear on a row, the same subagent is asked again, which is not another page. The date reached is the date of the oldest release that was searched to the end and whose answer arrived. The limit of eight parts stays. `design.md` says that eight parts covered 26 days, so a date wanted more than about four weeks back gives a short read, and that a change which names neither a feature area nor a new feature is missed. The rules say that a row's feature area counts as a feature's name. Not tested: this is wording for the model, and it has had no live run. |
+| T7-b | Not changed. Wording in `review`, or the owner's call on R15-3. |
+| T7-c | Stated in `design.md`, "How it works". Not otherwise changed. |
+| T7-d | Fixed in `docs-check` steps 4 and 5: a refused row is not named, and is counted among the rows left as they are. The report gives how many rows were checked and left as they are. |
+| T7-e | Narrowed in `docs-check` step 3.2: a line bears on a row if it changes how the row's recommendation would be carried out, or offers another way to deal with the row's pattern. A line that only names the same feature area does not. |
+| T7-f | Fixed in `docs-check` step 3: the order decides which pages get one of the eight places. Pages may be read at the same time, so long as a place is kept for a page that a read may call for. |
+| T7-g | Fixed in `docs-check` step 4: a revision passes the page it rests on if that page was read, and otherwise the page read that says it. |
+| T7-i | Fixed in `docs-check` step 4: a row is revised or flagged on what a docs page says. A changelog line alone is not enough. |
+| T7-j | Fixed in `docs-check` step 4: a flag that is due is sent even where `list` shows that the row has declined one, since the script refuses it and records the date. |
+| T7-h, T7-k, T7-l | Not changed. |
+
+`design.md` now gives four trials and says what the fourth showed.
+
+The plugin validates, with the same notes as before. The suite was run three times
+after these edits: 460 passed once, and 459 twice, with the test of several
+processes writing at once failing each of those times on the 15 second wait for
+the lock. The machine's load average was above 80 at the time, from other work.
+Round 16 saw the same test fail under load (R16-12). Neither the script nor the
+tests differ from commit `12e75cf`, where all 460 passed.
+
+Still not covered by any round: the round 16 fixes, these fixes, any live run of
+the changelog step as it now stands, a decision in `review` on a row that
+`docs-check` flagged, Windows, Linux, and PowerShell 7.4 itself.
+
+## Round 17 — 2026-11-29
+
+Scope: the round 16 fixes, committed, and the fourth trial fixes, not committed. One
+fresh reviewer covering code, tests, skills and docs, working on a copy. The
+reviewer was asked to judge the reworked changelog step hardest.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: six minors and eight nits. Four of the
+minors are in the reworked changelog step or the account of it in `design.md`. The
+suite passed 460 of 460 in both of the reviewer's runs on their own. With comment
+lines set aside, the script differs from commit `b28b4f8` only in the help example.
+The reviewer reproduced the nine mutations of the round 16 fixes. Of its own
+thirteen, six were caught, and four of the survivors matter (R17-6). The test of
+several processes writing at once failed in two of 22 mutant runs, on the wait for
+the lock, with the machine under heavy load.
+
+Paper trials, nine fresh agents in three trials: evidence, not a measurement.
+
+- The caller's side of step 3.1, three agents, with six scripted answers from a
+  reader. All three sent only the month and feature names, asked for the two lists
+  and the four other things, and counted the changelog as one page. The judgement
+  gave one answer for a full answer, for one that stopped early and was filled by a
+  further question, for one with no dates, and for one with a part returned as a
+  summary. It did not where no release was searched to the end (R17-1).
+- The reader's side, three agents, with one caller's message and a made-up page of
+  13 releases. All three listed every release with its date and agreed on the
+  oldest one searched. All three left out lines that begin "Fixed". Lines about a
+  row's feature area that do not use its name reached the caller only where a
+  reader chose to offer them, and all three then said that no matching line was
+  left out (R17-4).
+- Steps 4 and 5, three agents. All three ran `edit` in a later call and none on the
+  refused row. All three counted the refused row and did not name it. None revised
+  a row on a changelog line alone. All three left a revised row linked to a page
+  its new advice does not rest on (R17-5).
+
+Resolutions: R16-2, R16-3, R16-6, R16-8, T7-c, T7-d, T7-i and T7-j held. R16-5 and
+T7-e held on paper. R16-4 held in part (R17-6). R16-10 held in part (R17-8). R16-11
+held in part (R17-12). T7-a held in part (R17-1 to R17-4). T7-f held in part
+(R17-9). T7-g held as written (R17-5). R16-1 was replaced by the rewrite (R17-2).
+R16-7 did not hold: the rewrite dropped the case it named (R17-1).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R17-1 | Minor | `docs-check` step 3.1 has no case for dates that came back when no release was searched to the end, or when the reader does not say. The date reached then has no value, and step 5 cannot give it. Two agents judged that read as stopped short with no date and one as of unknown reach. Made by the rewrite, which dropped the case R16-7 named. | Wording |
+| R17-2 | Minor | Step 3.1, "the next release down the page". The reader is asked for the release below the oldest one it searched. The date reached is the oldest release whose answer arrived. When an answer stops early and is not filled, the two differ, and read to the letter the read is then far enough with no gap, and nothing is reported. All three agents took the safe reading, and two wrote down both. R16-1 in a new form. | Wording |
+| R17-3 | Minor, not verifiable on paper | Step 3.1: the size of the answer grows with the number of feature areas in the ledger, and some areas are named in almost every release. With five or six areas over eight parts the answer may again be more than a reader hands back. The remedy is a loop with no bound, and whether a reader still holds eight parts after several questions is not known. | A live run, then wording |
+| R17-4 | Minor | `design.md` understates what the step misses. The step leaves out bug-fix lines, so a fix that names a row's area is missed by design, and `design.md` does not say so. "Names" is read to the letter: a line about a row's area that does not use its name arrives only if the reader offers it. Whether lines were left out rests on the reader's own word. A new feature in another area arrives as a bare name. | Wording in `design.md`; the owner's call on whether the ask is "names or is plainly about" and whether fix lines stay out |
+| R17-5 | Minor | Step 4, "pass the page the revised one rests on, if you read it". A page that a row's own page recommends has no place in step 3's order, so it is read only by chance. A revised row can be left linked to a page its new advice does not rest on, against the rules. A later run reads the old page again, and `review` re-reads it before setting the feature up. Made plain by the T7-g fix; the missing place is older. | Wording, or the owner's call to accept it and say so |
+| R17-6 | Minor, test gap | The `edit` tests added for R16-4 run on dismissed and snoozed rows and always pass `-Feature`. No test pins that `edit` leaves the flag, the page and the docs date of an open flagged row alone, which is the row `docs-check` edits most. Four mutants survive. | One or two tests |
+| R17-7 | Nit | Left behind by the rewrite: step 3.2 still says "an entry points to", and step 5 says "a changelog entry", "the entries came back", "left out or condensed" and "were not read". The caller now gets lines, and nothing defines "condensed". | Wording |
+| R17-8 | Nit | The rules say that two things from the ledger may go into a lookup, and `docs-check` and `design.md` repeat the count. A row's feature area, and a feature name taken from the recommendation of a row marked `other`, now go too. The count reads as a closed list and is not one. | Wording |
+| R17-9 | Nit | Step 3, "so long as a place is kept": no number is given, and the examples leave out the pages of step 3.2 themselves, which are not known until the changelog answers. No misreading was seen. | Wording |
+| R17-10 | Nit | The gap test in step 3.1. The caller is told to ask again only for an answer that stopped early or a name that was added, not for a release reported as skipped. "Does not say" is met by any further answer that does not repeat the assurance. With no dates, a gap the reader reported is dropped. A part returned as a summary is not named as a gap. | Wording |
+| R17-11 | Nit | Step 3.2 does not say whether a line dated before a row's `docsVerified` date can bear on it. Step 5 has that test for the third group only. Older; the new step returns more such lines. | Wording, or the owner's call |
+| R17-12 | Nit | A name that a release adds arrives with no link, so the address of its page is guessed, and "the docs page for the feature it names" has two readings where a line names an area and a command. When the guess does not load, the row loses its place in the order. | Wording, then a live run |
+| R17-13 | Nit | If the page ends before the month wanted, the read is judged as stopped short and the report says that older releases were not read, when there are none. Not reachable on today's page. Separately, "a later run will not go back for what was missed" is not true of a row that was not updated. Older text. | Wording |
+| R17-14 | Nit | In this log: the R16-1 and R16-7 entries describe wording the files no longer hold, and the T7-a entry does not say that it replaced one and dropped the other. The list of what is still open after round 16 leaves out R16-10 and R16-11. In `design.md`: the fourth trial is said to have moved a link off an overview "as written", though six pages went out at once, which the wording of the time did not describe; and "about four weeks" rests on one run. | Wording |
+
+The reviewer's judgement: the round 16 fixes are converged, and a test on an open
+row would finish R16-4. The smaller fourth trial fixes need no more rounds. The
+reworked changelog step can be followed and fails towards reporting, but it is not
+yet shown to work: that a reader can hand back what it now asks for has had no live
+run. Another full paper round is not worth it. Next: the sentences for R17-1, R17-2
+and R17-7, the `design.md` sentences for R17-4, the owner's call on R17-5, the test
+for R17-6, then a live `docs-check` on a test ledger with five or more feature
+areas and a date wanted inside four weeks, and `review` with a decision recorded on
+a row that run flags.
+
+Not checked by the reviewer: any live run, any web page, the real changelog's
+layout, how a real fetch reads in parts, whether a session can put a further
+question to the same subagent, `claude plugin validate`, Windows, Linux, PowerShell
+7.4 itself, `collect` steps 6 to 9, and `review` in use. It reported using nine
+trial agents and stopping a background process of its own; nothing outside its
+folder was touched.
+
+## Round 17 fixes — 2026-11-30
+
+Made at the owner's request, by scripted edits. **Not reviewed.** The owner chose to
+commit them without a further round. On the two points put to the owner, no other
+choice was made, so the author's stated default stands for each. No line of the
+script changed: the tests, the rules, `docs-check` and `design.md` did.
+
+| # | Resolution |
+|---|---|
+| R17-1 | Fixed in `docs-check` steps 3.1 and 5: the read is of unknown reach if no dates came back, if no release was searched to the end, or if the answer does not say which was. |
+| R17-2 | Fixed in step 3.1: the test is on the release next below the date reached. With no date for that release, the read is judged by the date reached alone. |
+| R17-3 | Not changed. It needs a live run. |
+| R17-4 | Stated in `design.md`, by the author's default: the ask stays as it is. `design.md` now says what it misses: a bug fix, since fix lines are left out; a line about a row's feature area that does not use its name, unless the reader offers it; anything about a new feature beyond its name, unless the run asks. It says that whether lines were left out rests on the reader's own word. |
+| R17-5 | Accepted and reported, by the author's default. Where a revision's page was not read, the row is named in the report, with its link as the page that was read. `design.md` says so. The page still has no place of its own in the order. |
+| R17-6 | Test added: an edit of the title alone leaves the flag, the page, the docs date, the feature and the status of a flagged open row as they were. |
+| R17-7 | Fixed in steps 3.2 and 5: "line" and "release" in place of "entry"; a short read's older releases "were not covered"; a gap is releases skipped, read in part or answered in part. |
+| R17-8 | Fixed in the rules: besides a feature's name, which may be a row's feature area or the feature its recommendation names, two things from the ledger may go into a lookup. The count of two holds again. |
+| R17-9 | Fixed in step 3: the changelog is read first, and a place is kept for each page a read may still call for. |
+| R17-10 | Fixed in part, in step 3.1: a release said to be skipped or answered in part is asked for again; a part read from a summary is a gap; and it is the first answer that must say whether anything was left out. A gap reported on a read with no dates is still dropped. |
+| R17-11 | Fixed in step 3.2: a line from a release dated before the row's `docsVerified` date does not bear on it. |
+| R17-12, R17-13 | Not changed. |
+| R17-14 | Corrected here. The R16-1 and R16-7 entries in the round 16 fixes describe wording that the fourth trial fixes replaced: the T7-a rewrite replaced the first, and dropped the case the second named until R17-1 put it back. The list of what was still open after round 16 should have included R16-10 and R16-11, each fixed in part. In `design.md`, the account of the fourth trial no longer says "as written", and "about four weeks" is given as one run's figure. |
+
+461 tests pass, up from 460, with the machine no longer under load. Four mutations
+of `edit` were run against the whole suite: it cleared the flag, cleared the page
+or stamped the docs date of an open row, or cleared the flag when no feature was
+passed. All four were caught, each by the new test alone. The plugin validates,
+with the same notes as before.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-9, R14-10, R14-11, R14-12, R14-14, R15-8,
+R15-13, T6-j, T6-k, R16-9, R16-10 and R16-11 in part, T7-b, T7-h, R17-3, R17-12 and
+R17-13. The change to `set-docs` that would close R13-5 is still not made.
+
+Still not covered by any round: these fixes, any live run of the changelog step as
+it now stands, a decision in `review` on a row that `docs-check` flagged, Windows,
+Linux, and PowerShell 7.4 itself.
