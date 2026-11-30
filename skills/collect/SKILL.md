@@ -88,7 +88,8 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
      row, keep the row and mark it unverified.
 
 8. **Write the rows.** Run `add` for every candidate that survived, new or repeated,
-   so repeat sightings are counted. Run `set-docs` for each row you verified.
+   so repeat sightings are counted. Run `set-docs` for each row you verified, with
+   `-DocsUrl` alone: the recommendation is already the one `add` wrote.
 
 9. **Report.** One short table of the rows that came back `created`: title,
    recommendation, whether the docs were verified, and the nearest existing row as

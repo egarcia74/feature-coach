@@ -33,11 +33,15 @@ What the user typed after the command: `$ARGUMENTS`
 
 3. **Show the open rows.** One numbered table, in the order `list` returns them:
    fingerprint, title, what to do, days seen, and the docs link. Mark a row with no
-   docs link as unverified. If a row has a `flag`, show it under the row.
+   docs link as unverified. If a row has a `flag`, show it under the row. If a row
+   has a `revised` date, say under the row that the docs check rewrote its advice
+   on that date, so what it shows may not be what the user saw before.
 
 4. **Show second looks.** If a dismissed or snoozed row has a `flag`, list it after
-   the table under "Worth a second look", with its fingerprint and flag. Show no
-   other dismissed or snoozed rows unless the user asks for them.
+   the table under "Worth a second look", with its fingerprint and flag. If it also
+   has a `revised` date, give its recommendation as it now reads and say that the
+   docs check rewrote it on that date. Show no other dismissed or snoozed rows
+   unless the user asks for them.
 
 5. **If there was nothing to show, say so and stop.** Give the counts for the other
    statuses. If the ledger has no rows at all, tell the user to run `/insights` and
@@ -51,8 +55,12 @@ What the user typed after the command: `$ARGUMENTS`
    - **dismiss**: do not raise it again.
    - **snooze**: raise it again later (30 days unless they say otherwise).
    - **reopen**: bring a second-look row back. It keeps its flag.
+
    - **keep dismissed** or **keep snoozed**: decline a second look. That row will not
      be flagged again while it stays set aside, and a snoozed row keeps its date.
+
+   If you showed a row as rewritten, say that recording done, dismiss, snooze or keep
+   on it also marks the rewrite as seen, and that reopen keeps the mark.
 
    Say that sending the answer as `/feature-coach:review <decisions>` lets Claude Code
    record it without asking permission for each change to the ledger, and that
@@ -69,9 +77,11 @@ in the conversation: do not run `rules` or `list` again.
    second one") means the numbered table as you showed it. If a decision does not
    clearly match one row, ask instead of guessing.
 
-4. **Check for an unseen flag.** If the user is dismissing or snoozing a row that has
-   a `flag` they have not been shown in this conversation, show them the flag and ask
-   whether they still want to, before recording it.
+4. **Check for an unseen flag or rewrite.** If the user is dismissing or snoozing a
+   row that has a `flag` they have not been shown in this conversation, show them the
+   flag and ask whether they still want to, before recording it. Do the same for a
+   decision other than reopen on a row with a `revised` date whose rewrite they have
+   not been shown: show the recommendation as it now reads and the date, and ask.
 
 5. **Record the decisions** with `set-status`, one after another:
    - done: `adopted`.

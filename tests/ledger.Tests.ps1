@@ -792,6 +792,167 @@ Describe 'ledger.ps1' {
         }
     }
 
+    Context 'revisions' {
+        BeforeEach {
+            New-Row | Out-Null
+            $script:Revise = @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Recommendation = 'A corrected recommendation' }
+        }
+
+        It 'starts a new row with no revision' {
+            $result = Invoke-Ledger list
+            $result['items'][0].Contains('revised') | Should -BeTrue
+            $result['items'][0]['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'records the day a recommendation is changed by set-docs' {
+            $script:Today = '2026-11-25'
+            (Invoke-Ledger set-docs $script:Revise)['item']['revised'] | Should -Be '2026-11-25'
+        }
+
+        It 'records no revision when set-docs <Name>' -ForEach @(
+            @{ Name = 'sends no recommendation'; Extra = @{} }
+            @{ Name = 'sends the same recommendation'; Extra = @{ Recommendation = 'Add a PostToolUse hook that runs the linter on edited files' } }
+        ) {
+            $result = Invoke-Ledger set-docs (@{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks' } + $Extra)
+            $result['item']['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'counts a change of letter case as a revision' {
+            $result = Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Recommendation = 'add a PostToolUse hook that runs the linter on edited files' }
+            $result['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'keeps the day of the last revision when a later check changes nothing' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger set-docs $script:Revise
+            $result['item']['revised'] | Should -Be '2026-11-21'
+            $result['item']['docsVerified'] | Should -Be '2026-11-25'
+        }
+
+        It 'records no revision when the update is refused' {
+            $row = @{ Fingerprint = 'lint-on-save-hook'; Status = 'dismissed' }
+            Invoke-Ledger set-status $row | Out-Null
+            Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Flag = 'Look again' } | Out-Null
+            Invoke-Ledger set-status $row | Out-Null
+            $result = Invoke-Ledger set-docs ($script:Revise + @{ Flag = 'Look once more' })
+            $result['flagRefused'] | Should -BeTrue
+            $result['item']['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'records a revision on a snoozed row and keeps it while the row stays snoozed' {
+            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = 'snoozed'; Days = 30 } | Out-Null
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-12-21'
+            $result = Invoke-Ledger list
+            $result['items'][0]['status'] | Should -Be 'open'
+            $result['items'][0]['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'clears the revision when the user decides <_>' -ForEach 'adopted', 'dismissed', 'snoozed' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $decision = @{ Fingerprint = 'lint-on-save-hook'; Status = $_ }
+            if ($_ -eq 'snoozed') { $decision['Days'] = 30 }
+            (Invoke-Ledger set-status $decision)['item']['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'keeps the revision when the user reopens the row' {
+            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = 'snoozed'; Days = 30 } | Out-Null
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            (Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = 'open' })['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'clears the revision when the user corrects the recommendation' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            (Invoke-Ledger edit @{ Fingerprint = 'lint-on-save-hook'; Recommendation = 'My own wording' })['item']['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'keeps the revision when <Name> changes' -ForEach @(
+            @{ Name = 'the title'; With = @{ Title = 'A new title' } }
+            @{ Name = 'the feature area'; With = @{ Feature = 'skills' } }
+            @{ Name = 'the note'; With = @{ Note = 'A note' } }
+        ) {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            (Invoke-Ledger edit (@{ Fingerprint = 'lint-on-save-hook' } + $With))['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'keeps the revision on a repeat sighting' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            (New-Row)['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'keeps an earlier revision when a later check sends <Name>' -ForEach @(
+            @{ Name = 'no recommendation'; Extra = @{} }
+            @{ Name = 'a flag alone'; Extra = @{ Flag = 'Look again' } }
+        ) {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger set-docs (@{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks' } + $Extra)
+            $result['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'records no revision for a flag sent alone' {
+            $result = Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Flag = 'Look again' }
+            $result['item']['revised'] | Should -BeNullOrEmpty
+        }
+
+        It 'records a revision sent with a flag' {
+            $result = Invoke-Ledger set-docs ($script:Revise + @{ Flag = 'A better feature exists' })
+            $result['item']['revised'] | Should -Be '2026-11-21'
+            $result['item']['flag'] | Should -Be 'A better feature exists'
+        }
+
+        It 'moves the date when a later check revises the recommendation again' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Recommendation = 'A second correction' }
+            $result['item']['revised'] | Should -Be '2026-11-25'
+        }
+
+        It 'keeps an earlier revision when a later update is refused' {
+            $aside = @{ Fingerprint = 'lint-on-save-hook'; Status = 'snoozed'; Days = 30 }
+            Invoke-Ledger set-status $aside | Out-Null
+            Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Flag = 'Look again' } | Out-Null
+            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = 'snoozed'; Until = '2026-12-21' } | Out-Null
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            $result = Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Recommendation = 'A second correction'; Flag = 'Look once more' }
+            $result['flagRefused'] | Should -BeTrue
+            $result['item']['revised'] | Should -Be '2026-11-21'
+            $result['item']['recommendation'] | Should -Be 'A corrected recommendation'
+        }
+
+        It 'keeps the revision on a repeat sighting of a snoozed row' {
+            Invoke-Ledger set-status @{ Fingerprint = 'lint-on-save-hook'; Status = 'snoozed'; Days = 30 } | Out-Null
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            $script:Today = '2026-11-25'
+            $result = New-Row
+            $result['action'] | Should -Be 'suppressed'
+            $result['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'counts a change only of an invisible character as a revision' {
+            $softHyphen = [string][char]0x00AD
+            $result = Invoke-Ledger set-docs @{ Fingerprint = 'lint-on-save-hook'; DocsUrl = 'https://code.claude.com/docs/en/hooks'; Recommendation = "Add a PostToolUse hook that runs the lin${softHyphen}ter on edited files" }
+            $result['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'keeps the revision when an edit gives the recommendation it already has' {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            (Invoke-Ledger edit @{ Fingerprint = 'lint-on-save-hook'; Recommendation = 'A corrected recommendation' })['item']['revised'] | Should -Be '2026-11-21'
+        }
+
+        It 'reads a row written before revisions were recorded, and records one on it' {
+            $raw = Read-RawLedger
+            $old = $raw -replace ',\s*"revised":\s*null', ''
+            $old | Should -Not -Match 'revised'
+            Set-Content -LiteralPath $script:File -Value $old -NoNewline
+            (Invoke-Ledger list)['items'][0]['fingerprint'] | Should -Be 'lint-on-save-hook'
+            (Invoke-Ledger set-docs $script:Revise)['item']['revised'] | Should -Be '2026-11-21'
+        }
+    }
+
     Context 'set-docs' {
         It 'records the docs link, the verification date and a revised recommendation' {
             New-Row | Out-Null

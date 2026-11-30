@@ -81,6 +81,15 @@ would write them for a new row.
   The row becomes open again on that date: the first `list`, or the first command
   that names the row, on or after it records the change.
 
+## Revisions
+
+`set-docs` with a `-Recommendation` that differs from the row's records the date in
+`revised`, so `review` can show the user that the advice was rewritten even when no
+flag came with it. Only `docs-check` sends `set-docs` a recommendation: `collect`
+sends it a link alone. The user's next decision clears the date, unless that
+decision is to reopen the row. An `edit` that changes the recommendation clears it
+too: the wording is then no longer the docs check's. Nothing else changes it.
+
 ## Flags and second looks
 
 A `flag` is one line saying why a row deserves another look, set with
@@ -203,8 +212,9 @@ hook event. The same mechanism in other words is not a different feature.
 - `note`: the user's reason for a decision, in a few of your own words.
 
 The script also keeps `seenCount`, `firstSeen`, `lastSeen`, `statusChanged`,
-`snoozeUntil`, `docsUrl`, `docsVerified` (the day the row was last checked against the docs) and
-`flagDeclined`.
+`snoozeUntil`, `docsUrl`, `docsVerified` (the day the row was last checked against the docs),
+`flagDeclined` and `revised`. A row written before `revised` existed may have no
+such field: read a missing field as empty.
 
 ## What never goes in a row
 

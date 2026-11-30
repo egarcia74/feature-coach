@@ -180,8 +180,9 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
    read. If the changelog
    read was of unknown reach, stopped short or
    had a gap, always say so:
-   - Unknown reach: say that no dates came back, or that no release was searched
-     to the end, so how far the read went is not known.
+   - Unknown reach: say that no dates came back, that no release was searched to
+     the end, or that the answer did not say which was, so how far the read went is
+     not known.
    - Stopped short: give the date wanted and the date reached, and say that
      releases older than the date reached, back to the date wanted, were not
      covered.
@@ -190,7 +191,7 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
 
    In each case say that a later run will not go back for what was missed. If
    nothing changed, say so in one line. Point to `/feature-coach:review` if anything
-   was flagged.
+   was flagged or revised: it shows both.
 
 ## Rules
 

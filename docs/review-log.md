@@ -1662,3 +1662,164 @@ R17-13. The change to `set-docs` that would close R13-5 is still not made.
 Still not covered by any round: these fixes, any live run of the changelog step as
 it now stands, a decision in `review` on a row that `docs-check` flagged, Windows,
 Linux, and PowerShell 7.4 itself.
+
+## Fifth trial — 2026-11-30
+
+A third run of `docs-check` on a test ledger, followed by `review` with one decision
+recorded. The author seeded seven made-up rows: six to be checked, one in each of
+six feature areas, all last checked on 2026-11-10, and one adopted row. The app
+would not open a session in a new folder it did not yet trust, so the second
+trial's folder was used again, with that trial's ledger moved aside. At the owner's
+request the author started a new session there and asked it to run `docs-check` as
+written, then `review`, standing in for the user on one point only: on the first
+flagged row, record a decision that keeps it as it is, with the note "test
+decision". The session loaded the wording of commit `4e6576c`, with the round 17
+fixes in it, which no reviewer had seen. Checked afterwards by the author from the
+test ledger, through the script's `list`, and from the session's final report. The
+rest of its transcript was not read. The owner's real ledger was not touched.
+
+| # | What was checked | Result |
+|---|---|---|
+| T8-1 | The reworked changelog step can be followed and its answer handed back (T7-a, R17-3) | Held, on this one run. One question to one subagent, which read eight parts, about 320,000 characters, and returned about 30,000: sixteen releases with their dates and about 200 matching lines for six feature areas. No further question was needed. |
+| T8-2 | The read is judged | Held. Date wanted 2026-11-10, date reached 2026-10-31, the release next below dated 2026-10-30. Judged far enough, with no gap. The reader said that each release was searched to the end, and the session took its word for it. |
+| T8-3 | A flag on a dismissed row with no link, once its own page is read | Held. The row was flagged for a new feature in another area, with its own page as its link. |
+| T8-4 | A decision in `review` on a row that `docs-check` flagged | Held, and seen live for the first time. `review` showed the row under its second looks. Keeping it dismissed cleared the flag and recorded the decline, as the rules say. See T8-c. |
+| T8-5 | Revisions with no flag (R15-3) | Held as written, on five rows. See T8-a. |
+| T8-6 | The adopted row is left alone | Held. |
+| T8-7 | At most eight pages are opened | Held at exactly eight. The changelog was read first and the other seven together. See T8-d. |
+| T8-8 | Nothing prompts and nothing fails | As reported: no prompt or refusal, and no error from the script. |
+
+Found by this run. All are open and none is fixed.
+
+| # | Finding | Closed by |
+|---|---|---|
+| T8-a | Five of the six rows checked were rewritten with no flag, under the case for advice that does not allow for something the docs say. Some of the five could as well be read as a better-fitting feature: a command file now a skill, and one setting given up for another. `review` shows no sign that any of the five changed (T7-b), so most of what this run did is invisible to the user. The case is now the common outcome, not an exception. | The owner's call on R16-9 and T7-b |
+| T8-b | Addresses guessed for a line with no link, twice: one for a feature named in the line, and one for a line that named four things. One guess made a row's own page into the page from step 3.2, so nothing more was read for that row (R17-12). | Wording, then a live run |
+| T8-c | `set-status` with a note replaces the row's earlier note, so the user's first reason for dismissing the row is gone. Neither `review` nor the rules says whether to keep it. | The owner's call; wording in `review` |
+| T8-d | Seven pages were sent out at once after the changelog, using every place, so none was kept for a page behind an overview. None was needed this time, but nothing could have told the session that in advance (R17-9). | Wording |
+| T8-e | "90 days back if no row has one": one row had no date, and the session took "no row" to mean none at all. That reading is the one meant (R16-12). | Wording |
+| T8-f | "Oldest date first" gives no order when every row has the same date. The session used `list` order. | Wording |
+| T8-g | `review` asks for `rules` to be run and read; the session ran it and discarded what it printed, having read it earlier in the same session. | Noted |
+| T8-h | A changelog line said scheduled tasks now ask before running a skill that declares allowed tools. The row's own page did not say so, and the session left it out of the revision, as step 4 now says. That fact is now in no row and no report. | Noted; the owner's call |
+
+Not exercised by this run: a short read, an answer that stopped early, a further
+question to the reader, a page behind an overview, a refused flag, `edit`, and
+`collect`.
+
+## Fifth trial fixes — 2026-11-30
+
+Made at the owner's request, by scripted edits. **Not yet reviewed.** The owner chose
+the author's recommendation for T8-a and T7-b: record when a row was revised and
+have `review` show it. This is the first change to the script's code since the
+first commit.
+
+| # | Resolution |
+|---|---|
+| T8-a, T7-b | A new field, `revised`. `set-docs` records the day in it when a `-Recommendation` differs from the row's, letter case included, and the update is not refused. Any decision but reopening clears it, as with a flag. An `edit` of the recommendation clears it, since the wording is then the user's own. An edit of the title, feature or note, and a repeat sighting, leave it. A new row starts with it empty. A ledger written before the field existed is read as it is, and gets the field when one is recorded: the schema version is unchanged. `review` says under an open row that the docs check rewrote its advice on that date, and says that any decision marks it as seen. The rules and `design.md` say the same. Whether the edit `docs-check` runs on a title or feature area after a revision should count is left as it is: it does not. |
+| T8-b, T8-c, T8-d, T8-e, T8-f, T8-g, T8-h | Not changed. |
+
+479 tests pass, up from 461: eighteen tests for the new field. Eleven mutations of
+the new code were run against the whole suite: never recording a revision; recording
+one without a change, without a recommendation, or on a refused update; ignoring
+letter case; never clearing it on a decision, or clearing it on reopening; never
+clearing it on an edit of the recommendation, or clearing it on any edit; clearing it
+on a repeat sighting; and leaving the field off a new row. All eleven were caught.
+The plugin validates, with the same notes as before.
+
+Still not covered by any round: the round 17 fixes, this change, any live run of it,
+Windows, Linux, and PowerShell 7.4 itself.
+
+## Round 18 — 2026-11-30
+
+Scope: the round 17 fixes, committed, and the fifth trial fixes, not committed, which
+add the `revised` field: the first change to the script's code since the first
+commit. One fresh reviewer covering code, tests, skills and docs, working on a copy.
+The reviewer was asked to judge the script change hardest, and to check its
+behaviour in a temp home and not only by reading.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major: four minors and six nits. The new code was correct in every
+path the reviewer ran: open, snoozed, dismissed and adopted rows; a snooze that
+ends; a flag declined and then refused; a revision with no flag on a declined row;
+each kind of edit; a repeat sighting; an old ledger without the field; `remove`.
+Sorting, the lock, the atomic write and the check of an existing file are not
+affected. The suite passed 479 of 479 in both of the reviewer's runs. With comment
+lines set aside, the script now differs from commit `b28b4f8` in the help example
+and the four lines of the new field. The reviewer reproduced the eleven mutations
+and all were caught. Of its own nine, three were caught and six survived, all on the
+new code: the code does the right thing in each case, and the tests do not pin it
+(R18-3).
+
+Paper trial, two fresh agents given `review`, the rules and one `list` output with
+revised, flagged and plain rows: evidence, not a measurement. Both showed the note
+under each open revised row. Both recorded a decision passed as an argument on a
+revised row with no flag without asking, and mentioned the rewrite only afterwards
+(R18-1). Both found the new sentence in step 6 out of place and untrue for reopening
+(R18-2).
+
+Resolutions: R17-2, R17-4, R17-5, R17-6, R17-7, R17-8, R17-11 and R17-14 held. R17-1
+held in part (R18-10). R17-9 held in part: the fifth trial still sent out seven
+pages at once. R17-10 held in part, as logged. The fifth trial fixes held in part
+(R18-1 to R18-4).
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R18-1 | Minor | The script's comment, that any decision but reopening means the user has seen the row as it now reads, is untrue in two paths. A decision passed as an argument clears the mark on a row whose rewrite the user was not shown: `review` checks for an unseen flag before recording, and not for an unseen revision. And a row set aside and revised with a flag is listed as a second look with its flag only, not its new advice. Seen in a temp home: a snoozed row revised and flagged, kept snoozed, comes back open with the new advice and no flag and no mark, against `design.md`. | Wording in `review`, about three sentences; or, the owner's call, clear the mark only on adopted or dismissed |
+| R18-2 | Minor | `review` step 6, "Say that any decision on a row also marks a rewritten recommendation as seen": it splits the list of choices, is said whether or not a row is revised, and is untrue for reopening and for setting up an open row. | Wording |
+| R18-3 | Minor, test gap | Six mutants of the new code survive. Untested: that `set-docs` with no recommendation keeps an earlier mark, which is the usual next run; that a flag alone records nothing; that a revision sent with a flag is recorded; that a refused update leaves an earlier mark; that a repeat sighting on a row set aside keeps it; and that a second revision moves the date. | Four to six tests |
+| R18-4 | Minor | `design.md` was not brought up to date for the fifth trial: its status line, two counts in the table and the line under "Before publishing" give four trials, and it says that no decision has been recorded in `review` on a row that `docs-check` flagged, which T8-4 says was done. | Wording |
+| R18-5 | Nit | Statements not exactly true. The rules: an old row has no `revised` field "until one is recorded"; any decision but reopening, or an edit of the recommendation, also adds it, empty. `design.md`: "the script records the day of any change to a recommendation", where only `set-docs` does; "until the user decides on the row", where reopening keeps it. | Wording |
+| R18-6 | Nit | The comparison in `set-docs` is case-sensitive but not ordinal, so a change only of a soft hyphen, a zero-width space, or composed against decomposed accents is not recorded. Unlikely. | Code and a test |
+| R18-7 | Nit | `set-docs` records the mark on adopted and dismissed rows too, where `review` never shows it; `docs-check` does not revise those. `collect` step 8 runs `set-docs` and is not told to leave out `-Recommendation`; if it sent one, `review` would credit the docs check. | Wording, or the owner's call |
+| R18-8 | Nit | `docs-check` step 5 points to `review` "if anything was flagged", not if anything was revised. | Wording |
+| R18-9 | Nit | An edit of the recommendation clears the mark even when the text is the same, and the privacy clean-up in the rules is an edit the model makes, not the user. | Code, or the owner's call |
+| R18-10 | Nit | `docs-check` step 5's report for unknown reach leaves out the third case of step 3.1, an answer that does not say which release was searched to the end. | Wording |
+
+The reviewer's judgement: the script change is small, correct and well aimed, and
+fit to commit on its own. The visibility it was made for has two holes (R18-1) and a
+confusing sentence (R18-2). Before committing: fix those, add the tests for R18-3
+and run the six surviving mutants again, and bring `design.md` up to date. No
+further full round is needed. Next: a live `review` on revised rows, with a decision
+passed as an argument.
+
+Not checked by the reviewer: any live session, `claude plugin validate`, Windows,
+Linux and PowerShell 7.4 itself, and `collect` beyond its `set-docs` line. It
+reported no departure from its rules.
+
+## Round 18 fixes — 2026-11-30
+
+Made at the owner's request, by scripted edits. **Not reviewed.** The owner chose to
+commit them without a further round. The script changed in two lines of code and one
+comment, as below; so did the tests, the rules, `review`, `collect`, `docs-check` and
+`design.md`.
+
+| # | Resolution |
+|---|---|
+| R18-1 | Fixed in `review`. Before recording a decision other than reopening on a row with a `revised` date whose rewrite the user has not been shown, it shows the recommendation as it now reads and the date, and asks, as it already did for an unseen flag. A second look with a `revised` date is shown with its recommendation as it now reads. The script's comment now says that a decision answers the mark and that `review` asks first, not that the user has seen it. The mark is still cleared by a snooze: the owner's alternative, to keep it through a snooze, was not taken. |
+| R18-2 | Fixed in `review` step 6: the sentence follows the list, is said only where a row was shown as rewritten, and says that reopen keeps the mark. |
+| R18-3 | Tests added: a later check with no recommendation, or a flag alone, keeps an earlier mark; a flag alone records nothing; a revision sent with a flag is recorded; a second revision moves the date; a refused update keeps an earlier mark and the recommendation; a repeat sighting of a snoozed row keeps it. |
+| R18-4 | Fixed in `design.md`: five trials, `docs-check` five times and `review` three times, in the status line, the table and "Before publishing", and an account of the fifth trial in place of the line that said no decision had been recorded on a flagged row. |
+| R18-5 | Fixed in the rules and `design.md`: an old row "may have no such field"; the script records the day `docs-check` changes a recommendation; the mark lasts until a decision other than reopening. |
+| R18-6 | Fixed in the script: the comparison is ordinal. Test added: a change only of a soft hyphen is a revision. |
+| R18-7 | Fixed by wording. The rules say that only `docs-check` sends `set-docs` a recommendation, and `collect` step 8 says to send a link alone. The script still records the mark on adopted and dismissed rows if it is sent one. |
+| R18-8 | Fixed in `docs-check` step 5: it points to `review` if anything was flagged or revised. |
+| R18-9 | Fixed in the script: an edit clears the mark only if it changes the recommendation, compared in the same ordinal way. Test added. A model's privacy clean-up that changes the wording still clears it. |
+| R18-10 | Fixed in `docs-check` step 5: the report for unknown reach names all three cases. |
+
+488 tests pass, up from 479. The reviewer's six surviving mutations were run again
+against the whole suite, with three more: a culture-aware comparison in `set-docs`,
+an edit that clears the mark on the same text, and an edit that never clears it.
+All nine were caught. The plugin validates, with the same notes as before.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-9, R14-10, R14-11, R14-12, R14-14, R15-8,
+R15-13, T6-j, T6-k, R16-9, R16-10 and R16-11 in part, T7-h, R17-3, R17-12, R17-13,
+and T8-b to T8-h. The change to `set-docs` that would close R13-5 is still not made.
+
+Still not covered by any round: these fixes, any live run of the `revised` mark or
+of `review` on a rewritten row, Windows, Linux, and PowerShell 7.4 itself.

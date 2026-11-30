@@ -1,9 +1,9 @@
 # Feature Coach design
 
 Status: version 0.1, under review. Built and unit-tested. Each skill has been run in
-a live session, in four trials on 2026-11-25 to 29, the last two on test ledgers:
-`collect` three times, `docs-check` four times and `review` twice, once with no
-decision recorded. See
+a live session, in five trials on 2026-11-25 to 30, the last three on test ledgers:
+`collect` three times, `docs-check` five times and `review` three times, once with
+no decision recorded. See
 [review-log.md](review-log.md) for the
 review rounds and trial results, and [research-findings.md](research-findings.md)
 for the evidence.
@@ -19,9 +19,9 @@ The owner's full wish list, and where each item stands:
 | Goal | Status in 0.1 |
 |---|---|
 | Recommend features based on real usage | Built, run three times: `/feature-coach:collect`, on top of `/insights` |
-| A slash command to review recommendations | Built, run twice, once shown only: `/feature-coach:review` |
+| A slash command to review recommendations | Built, run three times, once shown only: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
-| Re-check recommendations as the docs change | Built, run four times, twice on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
+| Re-check recommendations as the docs change | Built, run five times, three times on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
 | A weekly job | **Not built.** See "Not in 0.1" |
 | Suggestions during a session | **Not built.** Deferred by the owner on 2026-11-21. See "Not in 0.1" |
 | Ledger usable on web and mobile, as an Artifact | **Not built.** See "Not in 0.1" |
@@ -49,8 +49,12 @@ The owner's full wish list, and where each item stands:
    deserve another look. It never changes a status. It also corrects an open or
    snoozed recommendation that does not allow for something the docs say. That
    correction carries no flag, so it does not use up a set-aside row's one second
-   look. Adopted rows are not re-checked, so a caveat on a feature already in use
-   is not reported. Where a revision leaves a row's title or feature area wrong it
+   look. Instead the script records the day `docs-check` changes a recommendation,
+   and `review` says the advice was rewritten until the user decides on the row
+   other than by reopening it. `review` shows the rewrite on a second look, and asks
+   before recording a decision on a rewrite the user has not been shown. A snoozed
+   row with no flag shows it only once it is open again. Adopted rows are not
+   re-checked, so a caveat on a feature already in use is not reported. Where a revision leaves a row's title or feature area wrong it
    corrects those too, and it moves a row's link off an overview page when it has a
    page left to read. A revised row keeps the link of the page that was read,
    which may not be the page its new advice rests on: the report names such a row.
@@ -263,9 +267,14 @@ title and feature area after a better-fitting feature, and a link was moved off 
 overview. Each did what the wording asked, though the pages were read six at a
 time, which the wording did not then describe. The changelog step did not work as
 designed: the reader
-could not hand back what it read. The step now asks for less, and that wording has
-had no live run. No decision has been recorded in `review` on a row that
-`docs-check` flagged.
+could not hand back what it read. The step now asks for less.
+
+A fifth trial on 2026-11-30 ran `docs-check` on a third test ledger, with six rows in
+six feature areas, and then `review`. The changelog step as it now stands was
+answered in one question and judged far enough, and a decision was recorded in
+`review` on a row that `docs-check` had flagged. Five of the six rows were rewritten
+with no flag, which `review` did not then show; the `revised` date was added for
+that, and has had no live run.
 
 ## Before publishing
 
@@ -279,8 +288,8 @@ had no live run. No decision has been recorded in `review` on a row that
   as `/feature-coach:review <decisions>` or allows the script in their own settings.
 - Only macOS has been tested. Windows and Linux, and PowerShell 7.4 itself, have not.
 - The directory validator wants a README and a licence. Neither exists.
-- The skills have had only the live runs of the four trials, `collect` three times,
-  `docs-check` four times and `review` twice, and there are no evals.
+- The skills have had only the live runs of the five trials, `collect` three times,
+  `docs-check` five times and `review` three times, and there are no evals.
 - An editor extension has written `.github/instructions/codacy.instructions.md` into
   this folder. It holds instructions for AI coding agents and is no part of the
   plugin. Git ignores it, but a zip of the folder would carry it: package from a

@@ -496,6 +496,7 @@ function Invoke-LedgerCommand {
                     note           = $null
                     flag           = $null
                     flagDeclined   = $null
+                    revised        = $null
                 }
                 $items.Add($item)
                 $action = 'created'
@@ -515,8 +516,13 @@ function Invoke-LedgerCommand {
 
         'edit' {
             $item = Get-RequiredItem $items $Fingerprint
+            $before = $item['recommendation']
             foreach ($name in $changes) {
                 $item[$name.ToLowerInvariant()] = Get-Variable -Name $name -ValueOnly -Scope Script
+            }
+            # A recommendation corrected by hand is no longer the docs check's revision.
+            if ($changes -contains 'Recommendation' -and -not [string]::Equals($Recommendation, $before, [StringComparison]::Ordinal)) {
+                $item['revised'] = $null
             }
             $result = [ordered]@{ action = 'edited'; item = $item }
         }
@@ -536,6 +542,10 @@ function Invoke-LedgerCommand {
             # The flag is the only record of what changed in the docs. A reopened row
             # keeps it, so the user sees why the row is back; any other decision answers it.
             if ($Status -ne 'open') { $item['flag'] = $null }
+            # The same holds for the mark that the docs check rewrote the advice: any
+            # decision but reopening answers it. The review skill shows the rewrite, and
+            # asks, before it records a decision on a row whose rewrite is unseen.
+            if ($Status -ne 'open') { $item['revised'] = $null }
             if ($Note) { $item['note'] = $Note }
             $result = [ordered]@{ action = 'status-set'; item = $item }
         }
@@ -549,6 +559,11 @@ function Invoke-LedgerCommand {
             $item['docsVerified'] = $Today
             if (-not $flagRefused) {
                 $item['docsUrl'] = $DocsUrl
+                # Mark a changed recommendation, so review can show the user that the
+                # advice was rewritten even when no flag came with it.
+                if ($Recommendation -and -not [string]::Equals($Recommendation, $item['recommendation'], [StringComparison]::Ordinal)) {
+                    $item['revised'] = $Today
+                }
                 if ($Recommendation) { $item['recommendation'] = $Recommendation }
                 if ($Flag) { $item['flag'] = $Flag }
             }
