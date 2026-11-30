@@ -1823,3 +1823,69 @@ and T8-b to T8-h. The change to `set-docs` that would close R13-5 is still not m
 
 Still not covered by any round: these fixes, any live run of the `revised` mark or
 of `review` on a rewritten row, Windows, Linux, and PowerShell 7.4 itself.
+
+## Sixth trial — 2026-11-30
+
+A live run of `review` on a test ledger with rewritten rows. The author seeded six
+made-up rows through the script, with a docs check on 2026-11-24 that rewrote three
+recommendations and flagged three rows: an open row rewritten with no flag, an open
+row rewritten and flagged, an open row checked and left as it was, a snoozed row
+rewritten and flagged, a dismissed row flagged, and an adopted row. The second
+trial's folder was used again, with the fifth trial's ledger moved aside. At the
+owner's request the author started a new session there and asked it to run `review`
+twice: first with decisions passed as an argument, before anything had been shown,
+answering "yes, go ahead" to any question the skill had it ask; then with no
+argument, showing the rows and recording nothing. The session loaded the wording of
+commit `a421124`, which no reviewer had seen. Checked afterwards by the author from
+the test ledger, through the script's `list`, and from the session's final report.
+The rest of its transcript was not read. The owner's real ledger was not touched.
+
+| # | What was checked | Result |
+|---|---|---|
+| T9-1 | A decision passed as an argument on a rewrite the user has not been shown is asked about first (R18-1) | Held. Before snoozing the open rewritten row, the session showed the recommendation as it now reads and the date, and asked. |
+| T9-2 | A decision on a plain row is not asked about | Held. The dismiss of the row with no flag and no rewrite was recorded without a question, and with no note, since no reason was given. |
+| T9-3 | A decision clears the mark | Held. The snoozed row has no `revised` date, and its snooze runs 60 days from today. |
+| T9-4 | Show marks a rewritten open row | Held. The open row rewritten and flagged showed its flag and a line saying the docs check rewrote its advice on that date. |
+| T9-5 | A second look shows a rewrite (R18-1) | Held. The snoozed row rewritten and flagged was listed with its flag, the date of the rewrite and its recommendation as it now reads. The dismissed row was listed with its flag. |
+| T9-6 | Show records nothing | Held. The rows shown are as they were. |
+| T9-7 | Nothing prompts and nothing fails | As reported: no prompt or refusal, and no error from the script. |
+
+Found by this run. All are open and none is fixed.
+
+| # | Finding | Closed by |
+|---|---|---|
+| T9-a | `review` Record step 4 asks before step 5 records "one after another", so a decision that needs no question waits for the answer about another row. The session asked first and then recorded both. With a real user, the plain dismiss would have waited on an unrelated question. | Wording |
+| T9-b | The check for an unseen flag covers dismissing and snoozing only; the check for an unseen rewrite covers any decision but reopening. So "done" on a flagged row is not asked about, while "done" on a rewritten row is. Whether that is meant is not said. The flag half is older text. | Wording, or the owner's call |
+| T9-c | The sentence in step 6 for a rewritten row names keep and reopen, which do not apply to an open row, and does not say whether "set up" leaves the mark until the row is adopted. It says "marks the rewrite as seen" where the rules say the date is cleared. | Wording |
+| T9-d | The unseen flag is one "not shown in this conversation"; the unseen rewrite drops "in this conversation". The session read both the same way. | Wording |
+| T9-e | A second Show in the same conversation runs `rules` again; Record has an exception for that, and Show does not. | Wording |
+| T9-f | Step 4 does not ask for the snooze date of a second look, though "keep snoozed" depends on it. The session added it. | Wording |
+| T9-g | A blank line left in step 6 by the round 18 fixes splits the list of choices in two. | Wording |
+| T9-h | "What to do" and "days seen" in step 3 are not field names; the session mapped them to `recommendation` and `seenCount`. | Noted |
+
+Not exercised by this run: a decision in plain words after Show, "keep snoozed" and
+"keep dismissed" on a second look, reopening a rewritten row, "set up", and an unseen
+flag on a row that is not rewritten.
+
+## Sixth trial fixes — 2026-11-30
+
+Made at the owner's request, by a scripted edit to `review` only. **Not reviewed.**
+The owner chose to commit them without a review round. Nothing in the script, the
+tests, the rules or the other skills changed.
+
+| # | Resolution |
+|---|---|
+| T9-a | Fixed in Record step 4: decisions that need no question are recorded at once, and each of the others once the user has answered. |
+| T9-b | Fixed in Record step 4, by the author's choice: one check for both, before any decision other than reopen or set up. "Done" on a flagged row is now asked about too, where before only dismissing or snoozing was. |
+| T9-c | Fixed in Show step 6: done, dismiss, snooze or keep "clears the mark", in the rules' sense; only the choices that apply to the rows shown are named; reopen keeps the mark on a second look, and set up leaves it until the row is recorded as done. |
+| T9-d | Fixed with T9-b: one check, "not been shown in this conversation", for both. |
+| T9-e | Fixed in step 1: `rules` is not run again if the rules can still be seen in this conversation from an earlier Feature Coach skill. |
+| T9-f | Fixed in Show step 4: a second look gives its status, and its snooze date if it is snoozed. |
+| T9-g | Fixed: the blank line in the list of choices is gone. |
+| T9-h | Not changed. |
+
+488 tests pass, as before. The plugin validates, with the same notes as before.
+
+Still not covered by any round: the round 18 fixes, these fixes, a live run of
+`review` as it now stands, a decision in plain words after Show, Windows, Linux, and
+PowerShell 7.4 itself.

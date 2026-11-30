@@ -23,9 +23,10 @@ What the user typed after the command: `$ARGUMENTS`
 
 ## First, in both cases
 
-1. **Get the rules.** Run the script with `rules` and read what it prints. If you have
-   no shell, or `pwsh` is not found, tell the user in one line that Feature Coach
-   needs Claude Code with PowerShell 7.4 or later installed, and stop.
+1. **Get the rules.** Run the script with `rules` and read what it prints, unless
+   you can still see them in this conversation from an earlier Feature Coach skill.
+   If you have no shell, or `pwsh` is not found, tell the user in one line that
+   Feature Coach needs Claude Code with PowerShell 7.4 or later installed, and stop.
 
 2. **Load the ledger.** Run `list`.
 
@@ -38,7 +39,8 @@ What the user typed after the command: `$ARGUMENTS`
    on that date, so what it shows may not be what the user saw before.
 
 4. **Show second looks.** If a dismissed or snoozed row has a `flag`, list it after
-   the table under "Worth a second look", with its fingerprint and flag. If it also
+   the table under "Worth a second look", with its fingerprint, its status, its
+   snooze date if it is snoozed, and its flag. If it also
    has a `revised` date, give its recommendation as it now reads and say that the
    docs check rewrote it on that date. Show no other dismissed or snoozed rows
    unless the user asks for them.
@@ -55,12 +57,13 @@ What the user typed after the command: `$ARGUMENTS`
    - **dismiss**: do not raise it again.
    - **snooze**: raise it again later (30 days unless they say otherwise).
    - **reopen**: bring a second-look row back. It keeps its flag.
-
    - **keep dismissed** or **keep snoozed**: decline a second look. That row will not
      be flagged again while it stays set aside, and a snoozed row keeps its date.
 
-   If you showed a row as rewritten, say that recording done, dismiss, snooze or keep
-   on it also marks the rewrite as seen, and that reopen keeps the mark.
+   If you showed a row as rewritten, say that done, dismiss, snooze or keep on it also
+   clears the mark that it was rewritten. Name only the choices that apply to the
+   rows you showed: on a second look, reopen keeps the mark; on any row, set up
+   leaves it until the row is recorded as done.
 
    Say that sending the answer as `/feature-coach:review <decisions>` lets Claude Code
    record it without asking permission for each change to the ledger, and that
@@ -77,11 +80,12 @@ in the conversation: do not run `rules` or `list` again.
    second one") means the numbered table as you showed it. If a decision does not
    clearly match one row, ask instead of guessing.
 
-4. **Check for an unseen flag or rewrite.** If the user is dismissing or snoozing a
-   row that has a `flag` they have not been shown in this conversation, show them the
-   flag and ask whether they still want to, before recording it. Do the same for a
-   decision other than reopen on a row with a `revised` date whose rewrite they have
-   not been shown: show the recommendation as it now reads and the date, and ask.
+4. **Check for an unseen flag or rewrite.** Before recording a decision other than
+   reopen or set up on a row, check whether the row has a `flag`, or a `revised`
+   date, that the user has not been shown in this conversation. If it has, show the
+   flag, or the recommendation as it now reads and the date of the rewrite, and ask
+   whether they still want that decision. Record the decisions that need no
+   question at once, and each of the others once the user has answered.
 
 5. **Record the decisions** with `set-status`, one after another:
    - done: `adopted`.
