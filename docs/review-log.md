@@ -1983,3 +1983,54 @@ still not made.
 
 Still not covered by any round: these fixes, a live run of `review` in manual
 permission mode, Windows, Linux, and PowerShell 7.4 itself.
+
+## User guide — 2026-12-01
+
+At the owner's request the author wrote `docs/user-guide.md`, for the owner and
+later for colleagues: setup, the three commands, the choices in `review` with
+examples, the docs check, where the ledger lives, and what to do when something
+goes wrong. All its examples are made up. The owner also decided R19-2: being asked
+for permission when answering `review` in plain words is acceptable, and the
+command form avoids it. R19-2 is closed by that decision.
+
+Two fresh reviewers, one after the other, each checking every statement in the
+guide against the skills, the rules and the script, and running the script in a
+temp home where a claim needed it.
+
+| Review | Verdict |
+|---|---|
+| First draft | FAIL: two majors, fifteen minors, seven nits |
+| Second draft | PASS WITH MINORS: no major, ten minors, twelve nits |
+
+The two majors of the first review, both fixed in the second draft:
+
+- **G-1.** The guide said a declined second look holds "while it stays set aside",
+  and set **dismiss** and **snooze** apart from **keep**. In fact a decline is never
+  cleared, and dismissing or snoozing a flagged second look declines it just as keep
+  does. The `review` skill said the same thing as the guide, and was corrected with
+  it.
+- **G-2.** The guide said to set `FEATURE_COACH_HOME` without saying to move the
+  ledger file there first, which silently starts an empty ledger, nor that the path
+  must be absolute.
+
+The minors of both reviews were overstatements and gaps: what a dismissal means,
+when a flag or rewrite note goes away, setup and web permissions, the outcomes of
+the docs check, the cadence of the docs check (now every three weeks, since eight
+parts of the changelog cover about four), details of `collect`, terms left
+unexplained, what deleting a row or moving a damaged ledger aside costs, privacy,
+and how to see past decisions. The second review found three new overstatements
+about second looks, two of them repeated in the `review` skill, and that the skill
+warned about a permanent decline on the Show path only. All the minors and nits of
+the second review were then fixed, in the guide and in `review`: a declined row is
+not flagged while it is dismissed or snoozed, can be flagged while open, and still
+takes a plain correction to its advice; Record step 4 now gives the same warning.
+
+Not reviewed: the fixes made after the second review. Not checked by either
+reviewer, since neither had web access or a live session: the Claude Code claims in
+the setup section (`CLAUDE_CODE_PLUGIN_DIRS` in the `env` section, `--plugin-dir`,
+`/reload-plugins`, the `WebFetch(domain:...)` rule), which rest on the plugin's own
+notes and the owner's working setup, and whether the commands are offered as
+described. Both reviewers reported no departure from their rules that touched
+anything outside their folders; the first named a `path` call with a home under the
+user's folder, which returns before creating anything, and the author confirmed
+nothing was created.

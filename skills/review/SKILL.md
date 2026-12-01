@@ -60,8 +60,13 @@ What the user typed after the command: `$ARGUMENTS`
    - **dismiss**: do not raise it again.
    - **snooze**: raise it again later (30 days unless they say otherwise).
    - **reopen**: bring a second-look row back. It keeps its flag.
-   - **keep dismissed** or **keep snoozed**: decline a second look. That row will not
-     be flagged again while it stays set aside, and a snoozed row keeps its date.
+   - **keep dismissed** or **keep snoozed**: decline a second look, and a snoozed
+     row keeps its date.
+
+   If you showed a second look, say that answering it with dismiss, snooze or keep
+   declines it for good: while the row is dismissed or snoozed it is not flagged
+   again, even if it is reopened and set aside later. Reopen keeps the chance of
+   another look.
 
    If you showed a row as rewritten, say that done, dismiss, snooze or keep on it also
    clears the mark that it was rewritten. In that sentence, name only the choices
@@ -87,7 +92,9 @@ in the conversation: do not run `rules` or `list` again.
    reopen or set up on a row, check whether the row has a `flag`, or a `revised`
    date, that the user has not been shown in this conversation. If it has, show the
    flag, or the recommendation as it now reads and the date of the rewrite, and ask
-   whether they still want that decision. Record the decisions that need no
+   whether they still want that decision. If the row is a second look and the
+   decision is dismiss, snooze or keep, also say that this declines the second look
+   for good, as step 6 puts it. Record the decisions that need no
    question at once, and each of the others once the user has answered. Say that
    answering as `/feature-coach:review <decisions>` again avoids a permission
    prompt for each change.
