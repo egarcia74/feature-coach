@@ -543,8 +543,8 @@ function Invoke-LedgerCommand {
             # keeps it, so the user sees why the row is back; any other decision answers it.
             if ($Status -ne 'open') { $item['flag'] = $null }
             # The same holds for the mark that the docs check rewrote the advice: any
-            # decision but reopening answers it. The review skill shows the rewrite, and
-            # asks, before it records a decision on a row whose rewrite is unseen.
+            # decision but reopening answers it. The review skill is told to show an
+            # unseen rewrite before it records a decision, or before setting a row up.
             if ($Status -ne 'open') { $item['revised'] = $null }
             if ($Note) { $item['note'] = $Note }
             $result = [ordered]@{ action = 'status-set'; item = $item }

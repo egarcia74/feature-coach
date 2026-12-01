@@ -1889,3 +1889,97 @@ tests, the rules or the other skills changed.
 Still not covered by any round: the round 18 fixes, these fixes, a live run of
 `review` as it now stands, a decision in plain words after Show, Windows, Linux, and
 PowerShell 7.4 itself.
+
+## Round 19 — 2026-11-30
+
+Scope: the round 18 fixes and the sixth trial fixes, both committed and neither
+reviewed. One fresh reviewer covering code, tests, skills and docs, working on a
+copy, asked to judge `review` hardest and to say whether the plugin is converged
+enough to stop review rounds and move to real use.
+
+| Review | Verdict |
+|---|---|
+| Code, tests, skills and docs | PASS WITH MINORS |
+
+No blocker or major, and no code defect: three minors and seven nits. The suite
+passed 488 of 488, and no test outside the mutated code failed in any of 23 further
+runs, the lock test included. With comment lines set aside, the script differs from
+commit `b28b4f8` in the help example and nine lines of code, all for the `revised`
+field. The reviewer rebuilt the nine mutations the log describes and all were
+caught. Of its own fourteen on the two changed lines, ten were caught; the four that
+survived are all on how `edit` compares the old and new text (R19-8). In a temp home
+it checked a snooze that ends, reopening and then adopting a second look that was
+flagged and rewritten, keeping a flagged second look snoozed until it ends, keeping
+snoozed on a snooze that has ended, and an edit that changes only letter case.
+
+Paper trials, three fresh agents given only `review`, the rules and one `list`
+output with eight rows: evidence, not a measurement. Decisions passed as an
+argument: plain ones were recorded at once, and an unseen flag and an unseen rewrite
+were asked about first. Show and then plain words: the rewrite notes, the second
+looks with status, snooze date and new advice, and positions all came out right.
+After a compaction: the agent ran `rules` again, since the text was gone. Two agents
+met a snooze that had ended and each did the safe thing without being told (R19-1).
+
+Resolutions: R18-1, R18-2, R18-3, R18-5, R18-6, R18-7, R18-10, T9-a, T9-b, T9-d, T9-f
+and T9-g held. R18-4 held for the fifth trial (R19-3). R18-8 held in part (R19-7).
+R18-9 held in part (R19-8). T9-c held in part (R19-4). T9-e held in part (R19-5).
+T9-h was not changed.
+
+The findings below are **open** and not fixed. The last column is the reviewer's
+view of what could close each.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R19-1 | Minor | `review` Record step 5, keep snoozed: the step expects the script to refuse a date that has passed, but `list` in step 2 has already reopened a snooze that ended and emptied its date, so there is no date to pass. Show gives no sign that a row has just come back from a snooze, so the user can believe it is still snoozed. Older text, made reachable by the change. | Wording in step 5; a note in Show step 3 |
+| R19-2 | Minor | `review` step 6 says that decisions sent as `/feature-coach:review <decisions>` are recorded without asking permission, and `design.md` says that permission lasts only for the turn that invokes the skill. Since the widened check, such decisions often need a question, and the answer comes in a later turn, so on `design.md`'s account those writes prompt. The sixth trial reported no prompt, but this log does not record its permission mode. | A live check in manual permission mode, then wording |
+| R19-3 | Minor | `design.md` is out of date for the sixth trial: it gives five trials and `review` three times, and says the `revised` date has had no live run, which the sixth trial gave it. | Wording |
+| R19-4 | Nit | `review` step 6, "Name only the choices that apply to the rows you showed", can limit that sentence or the whole list of choices. Made by T9-c. | Wording |
+| R19-5 | Nit | `review` step 1, "unless you can still see them in this conversation": after a compaction a summary may say that `rules` was run. Made by T9-e. | Wording |
+| R19-6 | Nit | The script's comment and `design.md` say that `review` asks before recording a decision on an unseen rewrite. Not for set up: step 4 exempts it, and step 7 later records `adopted` with no check. | Wording |
+| R19-7 | Nit | `docs-check` step 5, "it shows both": `review` does not show a snoozed row rewritten without a flag until the snooze ends. Made by R18-8. | Wording |
+| R19-8 | Nit, test gap | How `edit` compares the old and new recommendation is not pinned: four mutants survive. Made by R18-9. | One test |
+| R19-9 | Nit | The round 18 fixes section says the script changed in two lines of code and one comment. One line was added, two conditions were rewritten as three lines each, and two comments changed. | Corrected here |
+| R19-10 | Nit | `review` does not cover snoozing a row that is already snoozed, which can shorten the snooze, or keep snoozed on a row that is not a second look, which also clears the mark. Older. | Wording, if the owner wants it |
+
+The reviewer's judgement: converged enough to stop full review rounds and move to
+real use. Nothing found would corrupt the ledger, and every gap the trial agents met
+they handled the safe way. Before real use: bring `design.md` up to date (R19-3),
+fix the keep-snoozed sentence (R19-1), and settle R19-2 with one live run of
+decisions passed as an argument, in manual permission mode, where a question is
+needed. The nits can wait, or be closed by wording without another round.
+
+Not checked by the reviewer: any live session, `claude plugin validate`, Windows,
+Linux and PowerShell 7.4 itself, and `collect` and `docs-check` beyond the lines the
+change touched. It reported no departure from its rules.
+
+## Round 19 fixes — 2026-12-01
+
+Made at the owner's request, by scripted edits. **Not reviewed.** The owner chose to
+commit them without a further round, as the reviewer judged none was needed. No
+line of the script's code changed: one comment did, and so did the tests, `review`,
+`docs-check` and `design.md`.
+
+| # | Resolution |
+|---|---|
+| R19-1 | Fixed in `review`. Keep snoozed: if `list` shows the row open with no snooze date, or the script refuses the date, the snooze has run out; say so and ask. Show: an open row whose `statusChanged` is today and whose `firstSeen` is earlier is said to be open again today. |
+| R19-2 | Not settled: it needs a live run in manual permission mode, with the owner watching. In the meantime, `review` step 4 tells the user that answering a question as `/feature-coach:review <decisions>` again avoids a prompt for each change, which holds whichever way the live run goes. `design.md` says the sixth trial's permission mode was not recorded. |
+| R19-3 | Fixed in `design.md`: six trials, `review` four times, and an account of the sixth trial in place of the line that said the `revised` date had had no live run. |
+| R19-4 | Fixed: "In that sentence, name only the choices that apply". |
+| R19-5 | Fixed: the text that `rules` printed must still be in the conversation; a summary saying it was run does not count. |
+| R19-6 | Fixed in `review` step 7, which now shows an unseen flag or rewrite when agreeing what to set up; the script's comment and `design.md` say so. |
+| R19-7 | Fixed in `docs-check` step 5: `review` shows open rows and flagged second looks, and a snoozed row revised with no flag once its snooze ends. |
+| R19-8 | Test added: an edit that changes only letter case, or only an invisible character, clears the mark. |
+| R19-9 | Corrected here. In the round 18 fixes, the script gained one line, had two conditions rewritten as three lines each, and had two comments changed, not "two lines of code and one comment". |
+| R19-10 | Fixed in `review`: snoozing a row already snoozed to an earlier date is asked about first; keep snoozed or keep dismissed on a row with no flag records nothing. |
+
+490 tests pass, up from 488. The four mutations of the comparison in `edit` that
+survived round 19 were run again against the whole suite, and all four were caught.
+The plugin validates, with the same notes as before.
+
+Still open: R14-1, R14-4, R14-5, R14-6, R14-9, R14-10, R14-11, R14-12, R14-14, R15-8,
+R15-13, T6-j, T6-k, R16-9, R16-10 and R16-11 in part, T7-h, R17-3, R17-12, R17-13,
+T8-b to T8-h, T9-h and R19-2. The change to `set-docs` that would close R13-5 is
+still not made.
+
+Still not covered by any round: these fixes, a live run of `review` in manual
+permission mode, Windows, Linux, and PowerShell 7.4 itself.

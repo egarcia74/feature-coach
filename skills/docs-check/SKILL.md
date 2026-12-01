@@ -191,7 +191,8 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
 
    In each case say that a later run will not go back for what was missed. If
    nothing changed, say so in one line. Point to `/feature-coach:review` if anything
-   was flagged or revised: it shows both.
+   was flagged or revised. It shows open rows and flagged second looks; a snoozed
+   row revised with no flag shows once its snooze ends.
 
 ## Rules
 

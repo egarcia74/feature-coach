@@ -24,7 +24,8 @@ What the user typed after the command: `$ARGUMENTS`
 ## First, in both cases
 
 1. **Get the rules.** Run the script with `rules` and read what it prints, unless
-   you can still see them in this conversation from an earlier Feature Coach skill.
+   the text that `rules` printed is still in this conversation, from an earlier
+   Feature Coach skill. A summary saying it was run does not count.
    If you have no shell, or `pwsh` is not found, tell the user in one line that
    Feature Coach needs Claude Code with PowerShell 7.4 or later installed, and stop.
 
@@ -36,7 +37,9 @@ What the user typed after the command: `$ARGUMENTS`
    fingerprint, title, what to do, days seen, and the docs link. Mark a row with no
    docs link as unverified. If a row has a `flag`, show it under the row. If a row
    has a `revised` date, say under the row that the docs check rewrote its advice
-   on that date, so what it shows may not be what the user saw before.
+   on that date, so what it shows may not be what the user saw before. If its
+   `statusChanged` is today and its `firstSeen` is earlier, say that it is open
+   again today: a snooze on it may just have ended.
 
 4. **Show second looks.** If a dismissed or snoozed row has a `flag`, list it after
    the table under "Worth a second look", with its fingerprint, its status, its
@@ -61,9 +64,9 @@ What the user typed after the command: `$ARGUMENTS`
      be flagged again while it stays set aside, and a snoozed row keeps its date.
 
    If you showed a row as rewritten, say that done, dismiss, snooze or keep on it also
-   clears the mark that it was rewritten. Name only the choices that apply to the
-   rows you showed: on a second look, reopen keeps the mark; on any row, set up
-   leaves it until the row is recorded as done.
+   clears the mark that it was rewritten. In that sentence, name only the choices
+   that apply to the rows you showed. Add that on a second look reopen keeps the
+   mark, and that set up leaves it until the row is recorded as done.
 
    Say that sending the answer as `/feature-coach:review <decisions>` lets Claude Code
    record it without asking permission for each change to the ledger, and that
@@ -85,17 +88,22 @@ in the conversation: do not run `rules` or `list` again.
    date, that the user has not been shown in this conversation. If it has, show the
    flag, or the recommendation as it now reads and the date of the rewrite, and ask
    whether they still want that decision. Record the decisions that need no
-   question at once, and each of the others once the user has answered.
+   question at once, and each of the others once the user has answered. Say that
+   answering as `/feature-coach:review <decisions>` again avoids a permission
+   prompt for each change.
 
 5. **Record the decisions** with `set-status`, one after another:
    - done: `adopted`.
    - dismiss, or keep dismissed: `dismissed`. If the user gave a reason, put it in
      `-Note` in a few of your own words.
-   - snooze: `snoozed` with `-Days`.
+   - snooze: `snoozed` with `-Days`. If the row is already snoozed and the new date
+     would come before its `snoozeUntil`, say so and ask before recording it.
    - keep snoozed: `snoozed` with `-Until` set to the row's own `snoozeUntil`, so
-     its date does not move. If the script refuses that date because it is not
-     after today, the snooze has already run out and the row is open again: say so,
-     and ask whether to snooze it afresh.
+     its date does not move. If `list` shows the row open with no `snoozeUntil`, or
+     the script refuses the date because it is not after today, the snooze has
+     already run out and the row is open again: say so, and ask whether to snooze
+     it afresh. Keep snoozed and keep dismissed answer a second look; on a row with
+     no flag there is nothing to keep, so say so and record nothing.
    - reopen: `open`.
    - set up: record nothing yet. The one exception is a row that is dismissed or
      snoozed, flagged or not: choosing to set it up is the user asking for it back,
@@ -105,7 +113,8 @@ in the conversation: do not run `rules` or `list` again.
 
 7. **Set up the rows the user chose.** For each, re-read the docs page on the row
    first, since the feature may have changed. Agree what you will create before you
-   create it. When the work exists and the user has confirmed it, run `set-status`
+   create it, and show any `flag` or rewrite on the row that the user has not been
+   shown in this conversation. When the work exists and the user has confirmed it, run `set-status`
    with `adopted`. If the work is not finished, leave the row `open`.
 
 ## Rules

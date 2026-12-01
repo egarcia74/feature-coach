@@ -938,6 +938,14 @@ Describe 'ledger.ps1' {
             $result['item']['revised'] | Should -Be '2026-11-21'
         }
 
+        It 'clears the revision when an edit changes only <Name>' -ForEach @(
+            @{ Name = 'letter case'; Text = 'a corrected recommendation' }
+            @{ Name = 'an invisible character'; Text = "A corrected recom$([char]0x00AD)mendation" }
+        ) {
+            Invoke-Ledger set-docs $script:Revise | Out-Null
+            (Invoke-Ledger edit @{ Fingerprint = 'lint-on-save-hook'; Recommendation = $Text })['item']['revised'] | Should -BeNullOrEmpty
+        }
+
         It 'keeps the revision when an edit gives the recommendation it already has' {
             Invoke-Ledger set-docs $script:Revise | Out-Null
             (Invoke-Ledger edit @{ Fingerprint = 'lint-on-save-hook'; Recommendation = 'A corrected recommendation' })['item']['revised'] | Should -Be '2026-11-21'
