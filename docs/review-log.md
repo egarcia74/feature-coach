@@ -2034,3 +2034,20 @@ described. Both reviewers reported no departure from their rules that touched
 anything outside their folders; the first named a `path` call with a home under the
 user's folder, which returns before creating anything, and the author confirmed
 nothing was created.
+
+## Scheduled runs — 2026-12-01
+
+At the owner's request the author created a Desktop scheduled task, weekly on
+Monday mornings, that ran `/insights` and then `/feature-coach:collect`, and started
+it once by hand to test it. The run stopped at the first step: the Skill tool
+refused `/insights`, which is "reserved for explicit user invocation". It wrote
+nothing. A weekly collect is therefore not possible; `design.md` and
+`research-findings.md` now say so, and the user guide says collecting cannot be
+scheduled.
+
+At the owner's request the task was deleted and replaced by one that runs
+`/feature-coach:docs-check` at 8:30 am on the 1st and 15th of each month: a cron
+schedule cannot express every three weeks, and twice a month is the nearest that
+keeps the changelog read short. A test run of it, started from this session, was
+refused by the auto mode check, so it has not yet run unattended. Its first run is
+due on 2026-12-15, or the owner can start it from the app.

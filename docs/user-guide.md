@@ -75,6 +75,7 @@ A typical cycle:
    row it could not check last time pulls the next read further back.
 
 Nothing reminds you to do any of this: run the commands when it suits you.
+`/insights` can only be started by you, so collecting cannot be scheduled.
 
 ## Collecting suggestions
 

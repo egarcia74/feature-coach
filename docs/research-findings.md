@@ -17,6 +17,7 @@ Code changes often: re-check anything here before relying on it.
    commands load, and skills that need a local script cannot work there.
 4. Scheduled jobs cannot ship inside a plugin.
 5. Whether `/insights` can run unattended is not documented, which blocks a weekly job.
+   Since tested: it cannot (see below).
 
 ## What `/insights` provides
 
@@ -51,6 +52,8 @@ Not documented:
   few built-in commands are available through the Skill tool and names others that
   are not; `/insights` is in neither list
   ([skills](https://code.claude.com/docs/en/skills.md)).
+  Since tested, on 2026-12-01: in a Desktop scheduled task, the Skill tool refused
+  `/insights` because it is reserved for explicit user invocation.
 - The format of the files under `usage-data/` and of the JSON put into the session.
   Treat both as internal.
 

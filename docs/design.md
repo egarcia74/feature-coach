@@ -22,7 +22,7 @@ The owner's full wish list, and where each item stands:
 | A slash command to review recommendations | Built, run four times, once shown only: `/feature-coach:review` |
 | A persistent ledger so nothing is suggested twice | Built and tested: a private local file |
 | Re-check recommendations as the docs change | Built, run five times, three times on a test ledger: `/feature-coach:docs-check`. Run by hand; not scheduled |
-| A weekly job | **Not built.** See "Not in 0.1" |
+| A weekly job | **Not possible as planned:** `/insights` can only be started by the user. A docs check runs on a schedule instead. See "Not in 0.1" |
 | Suggestions during a session | **Not built.** Deferred by the owner on 2026-11-21. See "Not in 0.1" |
 | Ledger usable on web and mobile, as an Artifact | **Not built.** See "Not in 0.1" |
 | Publishable to the organisation | **Not ready.** See "Before publishing" |
@@ -67,8 +67,9 @@ format is the product's to change.
 
 Seven limits of this loop are worth knowing:
 
-- **Nothing prompts the user to run it.** Until there is a scheduled job or an
-  in-session nudge, the loop runs only when the user remembers.
+- **Nothing prompts the user to collect.** `/insights` can only be started by the
+  user, so collecting cannot be scheduled. Until there is an in-session nudge, it
+  happens only when the user remembers. The docs check can be scheduled.
 - **`/insights` still shows its own repeats.** Its report is printed before `collect`
   filters it, so a suggestion the user dismissed can reappear there. The ledger and
   `review` are where it stays dismissed.
@@ -222,8 +223,8 @@ would not be the ledger itself.
 | Left out | Why | What it needs |
 |---|---|---|
 | In-session nudge | Failed design review: its triggers are partly unobservable and its once-per-session limit is unenforceable as written. The owner chose to defer it until an eval suite exists. Draft kept in `docs/deferred/`. | Observable triggers, a nudge log in the ledger keyed by session id, and an eval suite. |
-| Weekly job | Scheduled tasks cannot ship in a plugin, and `collect` needs `/insights` output in the session. Whether `/insights` can run unattended is not documented. | A test of `/insights` in an unattended run, then a setup command that creates the task. |
-| Scheduled docs check | Same setup command. Unattended web access may prompt. | The setup command, and docs domains allowed in the user's settings. |
+| Weekly job | Tested on 2026-12-01 with a Desktop scheduled task: the scheduled session could not start `/insights`, which Claude Code reserves for the user to type, so `collect` had nothing to read. | Nothing the plugin can do. |
+| Scheduled docs check | Scheduled tasks cannot ship in a plugin. On the owner's machine a Desktop scheduled task runs `docs-check` on the 1st and 15th of each month, set up by hand on 2026-12-01; it has not yet run unattended. | A setup command for other users, and docs domains allowed in their settings. |
 | Automatic adoption detection | The first version let a row carry a path or pattern to check. Review found it could hang on a bad pattern, follow links out of the home folder, and store client paths. | A much narrower design, if it is wanted at all. `review` has "done" instead. |
 | Ledger on web and mobile | The chat apps cannot run a local script or read a local file, and the artifact database is not in the public docs. | The reviewed-export step described under Privacy. |
 | Eval suite | Not started. | Cases for `claude plugin eval`, starting with `collect`. |
