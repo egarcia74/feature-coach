@@ -56,6 +56,11 @@ Start a new Claude Code session. To try it for one session only, run
 
 4. Every three weeks or so, run `/feature-coach:docs-check`.
 
+`/insights` can only be started by you: Claude Code does not let a scheduled task or
+a skill run it. So collecting cannot be scheduled, and steps 1 and 2 are always done
+by hand. The docs check needs no `/insights` report, so it can be put in a
+scheduled task; an unattended run of it has not yet been tested.
+
 The [user guide](docs/user-guide.md) explains each command, every choice in
 `review`, and what to do when something goes wrong.
 
