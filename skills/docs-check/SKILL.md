@@ -103,8 +103,10 @@ pwsh -NoProfile -File ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.ps1 <command> [option
       link turns out to be an overview, and its recommendation rests on a page the
       overview links to, open that page straight after it if a page remains,
       ahead of the other rows.
-   4. If pages remain, the post list at https://claude.dev and at most two posts
-      that bear on a row. Ideas only: confirm anything you want to use in the docs.
+   4. If pages remain once every page from step 3.3 has been read, including any
+      page behind an overview, the post list at https://claude.dev and at most two
+      posts that bear on a row. Ideas only: confirm anything you want to use in the
+      docs.
 
    If you run out of pages, note which rows you read no page for.
 

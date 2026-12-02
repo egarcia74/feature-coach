@@ -2051,3 +2051,27 @@ schedule cannot express every three weeks, and twice a month is the nearest that
 keeps the changelog read short. A test run of it, started from this session, was
 refused by the auto mode check, so it has not yet run unattended. Its first run is
 due on 2026-12-15, or the owner can start it from the app.
+
+## Seventh trial — 2026-12-01
+
+The first unattended run of `docs-check`, on the owner's real ledger: the owner
+started the scheduled task from the app. Checked afterwards by the author from the
+ledger, through the script's `list`, and from the run's final report.
+
+| # | What was checked | Result |
+|---|---|---|
+| T10-1 | `docs-check` runs from a scheduled task with nobody watching | Held. It ran to its report, with no permission prompt and no error, in auto mode. |
+| T10-2 | The ledger agrees with the report | Held. Nine rows are dated 2026-12-01; the adopted row keeps its old date. One row was rewritten with no flag and carries the `revised` date; no row was flagged. |
+| T10-3 | The changelog read | As reported: far enough, back to a release of 4 November against a date wanted of 27 November, with no gap reported. Two version numbers were missing from the page, and the reader could not say why. |
+| T10-4 | Pages read in part are named | Held. The report named four pages that came back cut short, and which results rest on a summary. |
+
+Found by this run, open and not fixed:
+
+| # | Finding | Closed by |
+|---|---|---|
+| T10-a | The run spent its last page on the post list of step 3.4 and so did not read the page behind an overview that one row links to, though step 3 says to keep a place for it. The run said so in its report and kept the row's old link. This is T8-d and R17-9 again: the order puts step 3.4 last, but nothing says that a page behind an overview, found during step 3.3, comes before it. | Wording: step 3.4 runs only once no page behind an overview is still to be read |
+
+Fixed at the owner's request, not reviewed: `docs-check` step 3.4 now reads the
+post list only once every page of step 3.3 has been read, including any page behind
+an overview. T10-a is closed by that wording; whether it holds will show in a later
+run.
